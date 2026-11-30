@@ -5,19 +5,18 @@ import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 const childName = ref('')
 const childAge = ref('')
 const selectedTheme = ref('')
-const useFantasy = ref(false) // NUEVO: Control de fantasía
+const useFantasy = ref(false)
 const isGenerating = ref(false)
-const outOfCredits = ref(false) // NUEVO: Control de saldo
-const feedbackMessage = ref({ type: '', text: '' }) 
+const outOfCredits = ref(false)
+const feedbackMessage = ref({ type: '', text: '' })
 
-const showInstructions = ref(false) // NUEVO: Controla cuándo mostrar la guía
+const showInstructions = ref(false)
 
 const digitalStory = ref(null)
 const pdfBase64Data = ref(null)
 
 const availableCredits = ref(0)
 const isLoadingCredits = ref(true)
-
 
 const ageOptions = [
   { value: '3-5', label: '3 a 5 años (Preescolar)' },
@@ -39,38 +38,46 @@ const handleGenerate = async () => {
   if (!childName.value || !childAge.value || !selectedTheme.value) return
 
   try {
-  isGenerating.value = true
-  outOfCredits.value = false
-  showInstructions.value = false
-  digitalStory.value = null // Limpiamos lecturas anteriores
-  feedbackMessage.value = { type: '', text: '' }
-  
-  const { data: { session } } = await supabaseStoryteller.auth.getSession()
-  if (!session) throw new Error('Debes iniciar sesión')
+    isGenerating.value = true
+    outOfCredits.value = false
+    showInstructions.value = false
+    digitalStory.value = null
+    feedbackMessage.value = { type: '', text: '' }
 
-  const payload = { nombre: childName.value, edad: childAge.value, tema: selectedTheme.value, usaFantasia: useFantasy.value }
-  
-  const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/generar-cuento`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
-    body: JSON.stringify(payload)
-  })
+    const { data: { session } } = await supabaseStoryteller.auth.getSession()
+    if (!session) throw new Error('Debes iniciar sesión')
 
-  if (!respuesta.ok) {
-    const errorData = await respuesta.json()
-    if (respuesta.status === 403) outOfCredits.value = true
-    throw new Error(errorData.error || 'Error del servidor')
-  }
-  
-  // ¡AHORA RECIBIMOS JSON!
-  const data = await respuesta.json()
-  
-  // Guardamos los datos para la Vista Digital
-  digitalStory.value = data.cuento
-  pdfBase64Data.value = data.pdfBase64
+    const payload = {
+      nombre: childName.value,
+      edad: childAge.value,
+      tema: selectedTheme.value,
+      usaFantasia: useFantasy.value
+    }
 
-  feedbackMessage.value = { type: 'success', text: `¡Cuento generado! Léelo aquí o descarga el imprimible.` }
+    const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/generar-cuento`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(payload)
+    })
 
+    if (!respuesta.ok) {
+      const errorData = await respuesta.json()
+      if (respuesta.status === 403) outOfCredits.value = true
+      throw new Error(errorData.error || 'Error del servidor')
+    }
+
+    const data = await respuesta.json()
+    digitalStory.value = data.cuento
+    pdfBase64Data.value = data.pdfBase64
+    fetchCredits()
+
+    feedbackMessage.value = {
+      type: 'success',
+      text: '¡Cuento generado! Léelo aquí o descarga el imprimible.'
+    }
   } catch (error) {
     feedbackMessage.value = { type: 'error', text: error.message }
   } finally {
@@ -80,35 +87,31 @@ const handleGenerate = async () => {
 
 const downloadPDF = async () => {
   if (!pdfBase64Data.value) return
-  
+
   try {
-    // Truco moderno: Usamos fetch para convertir el Base64 a Blob automáticamente
-    // sin usar atob() ni ciclos manuales
     const respuesta = await fetch(`data:application/pdf;base64,${pdfBase64Data.value}`)
     const blob = await respuesta.blob()
-    
+
     const downloadUrl = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = downloadUrl
     link.setAttribute('download', `Cuento-magico-${childName.value}.pdf`)
     document.body.appendChild(link)
     link.click()
-    
-    // Limpieza de memoria
+
     link.remove()
     window.URL.revokeObjectURL(downloadUrl)
-    
-    // Mostramos las instrucciones solo cuando descargan el impreso
-    showInstructions.value = true 
 
+    showInstructions.value = true
   } catch (error) {
-    console.error("Error al decodificar el PDF:", error)
-    feedbackMessage.value = { 
-      type: 'error', 
-      text: 'Ocurrió un error al descargar el archivo. Por favor, intenta de nuevo.' 
+    console.error('Error al decodificar el PDF:', error)
+    feedbackMessage.value = {
+      type: 'error',
+      text: 'Ocurrió un error al descargar el archivo. Por favor, intenta de nuevo.'
     }
   }
 }
+
 const resetForm = () => {
   digitalStory.value = null
   childName.value = ''
@@ -116,12 +119,10 @@ const resetForm = () => {
   showInstructions.value = false
 }
 
-// Función placeholder para el Grupo 3 (Solicitar créditos)
 const handleRequestCredits = async () => {
   try {
     const { data: { session } } = await supabaseStoryteller.auth.getSession()
-    
-    // Llamamos al backend de Node.js
+
     const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/solicitar-creditos`, {
       method: 'POST',
       headers: {
@@ -130,33 +131,31 @@ const handleRequestCredits = async () => {
     })
 
     if (!respuesta.ok) throw new Error('Fallo al notificar')
-    
-    feedbackMessage.value = { 
-      type: 'success', 
-      text: '¡Solicitud enviada! Ya notificamos al administrador por correo.' 
+
+    feedbackMessage.value = {
+      type: 'success',
+      text: '¡Solicitud enviada! Ya notificamos al administrador por correo.'
     }
-    outOfCredits.value = false // Ocultamos el botón
-    
+    outOfCredits.value = false
   } catch (error) {
-    feedbackMessage.value = { 
-      type: 'error', 
-      text: 'No pudimos enviar la solicitud. Intenta de nuevo más tarde.' 
+    feedbackMessage.value = {
+      type: 'error',
+      text: 'No pudimos enviar la solicitud. Intenta de nuevo más tarde.'
     }
   }
 }
 
-// Función para obtener los créditos actuales del usuario
 const fetchCredits = async () => {
   try {
     const { data: { session } } = await supabaseStoryteller.auth.getSession()
     if (!session) return
 
-    const { data, error } = await supabaseStoryteller
+    const { data } = await supabaseStoryteller
       .from('profiles')
       .select('credits_available')
       .eq('id', session.user.id)
       .single()
-    
+
     if (data) availableCredits.value = data.credits_available
   } catch (error) {
     console.error('Error obteniendo créditos:', error)
@@ -165,7 +164,6 @@ const fetchCredits = async () => {
   }
 }
 
-// Ejecutar al cargar la página
 onMounted(() => {
   fetchCredits()
 })
@@ -173,27 +171,33 @@ onMounted(() => {
 
 <template>
   <div class="start-container">
-    
-    <!-- 1. VISTA DEL FORMULARIO (Se oculta si ya hay un cuento digital) -->
+    <!-- 1. FORMULARIO -->
     <div v-if="!digitalStory" class="form-card">
-      <!-- <h2 class="title">Nueva Historia</h2> -->
-       <div class="header-with-credits">
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
+      <div class="header-with-credits">
         <div>
           <h2 class="title">Nueva Historia</h2>
           <p class="subtitle">Configura el cuento de esta noche en simples pasos.</p>
         </div>
-        
-        <div v-if="!isLoadingCredits" class="credits-badge">
-          ⭐ {{ availableCredits }} créditos
+
+        <div v-if="!isLoadingCredits" class="credits-badge" :class="{ empty: availableCredits === 0 }">
+          ★ {{ availableCredits }} créditos
         </div>
       </div>
-      <p class="subtitle">Configura el cuento de esta noche en simples pasos.</p>
 
       <form @submit.prevent="handleGenerate" class="story-form">
-        
         <div class="input-group">
           <label for="name">1. Nombre (Solo aparecerá en el título)</label>
-          <input id="name" v-model="childName" type="text" placeholder="Ej. Sofía" required :disabled="isGenerating"/>
+          <input
+            id="name"
+            v-model="childName"
+            type="text"
+            placeholder="Ej. Sofía"
+            required
+            :disabled="isGenerating"
+          />
         </div>
 
         <div class="input-group">
@@ -201,7 +205,9 @@ onMounted(() => {
           <div class="select-wrapper">
             <select id="age" v-model="childAge" required :disabled="isGenerating">
               <option value="" disabled selected>Selecciona un rango de edad</option>
-              <option v-for="option in ageOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+              <option v-for="option in ageOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
             </select>
           </div>
         </div>
@@ -211,47 +217,47 @@ onMounted(() => {
           <div class="select-wrapper">
             <select id="theme" v-model="selectedTheme" required :disabled="isGenerating">
               <option value="" disabled selected>Selecciona el tema de la historia</option>
-              <option v-for="option in themeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+              <option v-for="option in themeOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
             </select>
           </div>
         </div>
 
         <div class="checkbox-group">
-          <input type="checkbox" id="fantasy-check" v-model="useFantasy" :disabled="isGenerating"/>
+          <input type="checkbox" id="fantasy-check" v-model="useFantasy" :disabled="isGenerating" />
           <label for="fantasy-check">
             <strong>Permitir Fantasía:</strong> Que el protagonista sea un animalito o criatura mágica en lugar de un niño genérico.
           </label>
         </div>
 
-        <button type="submit" class="submit-btn" :disabled="isGenerating || !childName || !childAge || !selectedTheme">
+        <button
+          type="submit"
+          class="submit-btn"
+          :disabled="isGenerating || !childName || !childAge || !selectedTheme"
+        >
           {{ isGenerating ? 'Creando e ilustrando magia...' : 'Generar Cuento' }}
         </button>
       </form>
 
-      <!-- Mensajes de retroalimentación -->
       <div v-if="feedbackMessage.text" :class="['message', feedbackMessage.type]">
         <p>{{ feedbackMessage.text }}</p>
-        
-        <!-- Botón para solicitar créditos (Aparece si outOfCredits es true) -->
-        <button 
-          v-if="outOfCredits" 
-          @click="handleRequestCredits" 
-          class="request-btn"
-        >
+        <button v-if="outOfCredits" @click="handleRequestCredits" class="request-btn">
           Solicitar más créditos
         </button>
       </div>
     </div>
 
-    <!-- 2. NUEVA VISTA DIGITAL (Aparece cuando digitalStory tiene datos) -->
+    <!-- 2. LECTOR DIGITAL -->
     <div v-else class="reader-card">
-      
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
       <div class="reader-header">
         <h2>{{ digitalStory.titulo }}</h2>
-        <button @click="resetForm" class="back-btn">⬅ Crear otro cuento</button>
+        <button @click="resetForm" class="back-btn">← Crear otro cuento</button>
       </div>
 
-      <!-- Feed de lectura del cuento -->
       <div class="story-feed">
         <div v-for="(pagina, index) in digitalStory.paginas" :key="index" class="story-page">
           <div class="digital-illustration" v-html="pagina.svg"></div>
@@ -259,24 +265,20 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Botón de descarga de PDF -->
       <div class="reader-actions">
         <button @click="downloadPDF" class="download-btn">
           🖨️ Descargar versión para Imprimir y Armar
         </button>
       </div>
 
-      <!-- Guía visual e ilustrada de armado del Zine (Se muestra tras hacer clic en descargar) -->
       <div v-if="showInstructions" class="zine-instructions">
         <h3>✂️ Cómo armar tu Mini-Libro</h3>
-        
+
         <div class="instructions-layout">
-          <!-- La imagen primero -->
           <div class="instructions-image">
             <img src="@/assets/fanzine_DIY.jpg" alt="Diagrama de armado del Zine" />
           </div>
 
-          <!-- El texto explicativo debajo -->
           <div class="instructions-text">
             <ol>
               <li>Imprime el PDF asegurándote de usar <strong>"Tamaño Real"</strong> y <strong>"Vertical"</strong> en tu impresora.</li>
@@ -290,178 +292,381 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
     </div>
-
   </div>
 </template>
 
 <style scoped>
-/* Mantén tus estilos anteriores... */
-.start-container { display: flex; justify-content: center; align-items: flex-start; padding: 1rem; height: 100%; }
-.form-card { background: #ffffff; padding: 2rem 1.5rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); width: 100%; max-width: 420px; }
-.title { font-size: 1.5rem; color: #333; margin-bottom: 0.5rem; text-align: center; }
-.subtitle { font-size: 0.95rem; color: #666; margin-bottom: 2rem; text-align: center; }
-.story-form { display: flex; flex-direction: column; gap: 1.5rem; }
-.input-group { display: flex; flex-direction: column; gap: 0.5rem; }
-.input-group label { font-size: 0.9rem; font-weight: 600; color: #444; }
-.input-group input, .input-group select { width: 100%; padding: 0.8rem 1rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; background-color: #fff; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
-.select-wrapper { position: relative; }
-.select-wrapper::after { content: '▼'; font-size: 0.8rem; color: #888; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.input-group input:focus, .input-group select:focus { outline: none; border-color: #4A90E2; }
-.submit-btn { background-color: #4A90E2; color: white; border: none; padding: 1.2rem; font-size: 1.05rem; font-weight: bold; border-radius: 12px; cursor: pointer; transition: background-color 0.2s, transform 0.1s; margin-top: 0.5rem; }
-.submit-btn:hover:not(:disabled) { background-color: #357ABD; }
-.submit-btn:disabled { background-color: #A0C4E8; cursor: not-allowed; }
+.start-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0.5rem 0.25rem;
+}
 
-/* NUEVOS ESTILOS */
+.form-card,
+.reader-card {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--felt-white);
+  background-image: var(--felt-fiber);
+  border-radius: 28px 22px 30px 24px / 22px 28px 24px 26px;
+  border: 2.5px dashed var(--felt-gold);
+  box-shadow:
+    0 0 0 7px var(--felt-white),
+    var(--felt-depth),
+    0 12px 24px -4px rgba(7, 0, 44, 0.16);
+}
+
+.form-card {
+  max-width: 500px;
+  padding: 2.25rem 1.75rem;
+}
+
+.reader-card {
+  max-width: 600px;
+  padding: 2.25rem 1.75rem;
+}
+
+.btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-gold); transform: rotate(-10deg); }
+.btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-purple); transform: rotate(8deg); }
+
+.header-with-credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.35rem 0 1.65rem;
+}
+
+.title {
+  font-size: 1.65rem;
+  color: var(--felt-ink);
+  margin: 0 0 0.25rem;
+}
+
+.subtitle {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  opacity: 0.78;
+  margin: 0;
+}
+
+.credits-badge {
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.82rem;
+  border: 2px dashed rgba(7, 0, 44, 0.3);
+  box-shadow: 0 0 0 3px var(--felt-gold), var(--felt-depth), 0 4px 8px rgba(7, 0, 44, 0.14);
+  transform: rotate(1.5deg);
+}
+
+.credits-badge.empty {
+  background-color: var(--felt-coral);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-white);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 3px var(--felt-coral);
+}
+
+.story-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.input-group label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--felt-ink);
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  padding: 0.82rem 1rem;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed rgba(7, 0, 44, 0.28);
+  border-radius: 16px 14px 17px 15px;
+  box-shadow: inset 0 2px 4px rgba(7, 0, 44, 0.08);
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.select-wrapper {
+  position: relative;
+}
+
+.select-wrapper::after {
+  content: '▼';
+  font-size: 0.75rem;
+  color: var(--felt-indigo);
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--felt-indigo);
+  background-color: var(--felt-white);
+}
+
 .checkbox-group {
   display: flex;
   align-items: flex-start;
-  gap: 0.8rem;
-  padding: 0.5rem 0;
-  background-color: #f8f9fa;
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid #eee;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background-color: rgba(141, 59, 198, 0.09);
+  background-image: var(--felt-fiber);
+  border: 2px dashed var(--felt-purple);
 }
+
 .checkbox-group input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   margin-top: 0.1rem;
-  accent-color: #4A90E2;
+  accent-color: var(--felt-purple);
   cursor: pointer;
 }
+
 .checkbox-group label {
-  font-size: 0.85rem;
-  color: #444;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--felt-ink);
   line-height: 1.4;
   cursor: pointer;
 }
 
-.message { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; font-size: 0.9rem; text-align: center; line-height: 1.4; animation: fadeIn 0.3s ease-in; }
-.message p { margin: 0; }
-.message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-.message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-
-/* Botón secundario para solicitar créditos */
-.request-btn {
-  margin-top: 1rem;
-  background-color: #333;
-  color: #fff;
-  border: none;
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
+.submit-btn,
+.download-btn {
   width: 100%;
-  transition: background-color 0.2s;
-}
-.request-btn:hover {
-  background-color: #000;
+  padding: 0.95rem 1.25rem;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--felt-white);
+  border-radius: 18px 15px 20px 16px;
+  border: 2px dashed rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition: transform 0.12s ease;
 }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
-
-
-/* Estilos actualizados para la guía de armado */
-.zine-instructions {
-  margin-top: 1.5rem;
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  padding: 1.5rem;
-  text-align: left;
-  animation: fadeIn 0.4s ease-in-out;
+.submit-btn {
+  background-color: var(--felt-indigo);
+  background-image: var(--felt-fiber-light);
+  box-shadow: 0 0 0 4px var(--felt-indigo), var(--felt-depth), 0 6px 14px rgba(7, 0, 44, 0.2);
 }
-.zine-instructions h3 {
-  color: #333;
-  margin-top: 0;
-  margin-bottom: 1.2rem;
-  font-size: 1.15rem;
+
+.download-btn {
+  background-color: var(--felt-purple);
+  background-image: var(--felt-fiber-light);
+  box-shadow: 0 0 0 4px var(--felt-purple), var(--felt-depth), 0 6px 14px rgba(7, 0, 44, 0.2);
+}
+
+.submit-btn:hover:not(:disabled),
+.download-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 1.35rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.message p { margin: 0; }
+
+.message.success {
+  background-color: #e6f4df;
+  color: var(--felt-ink);
+  border: 2px dashed var(--felt-green);
+}
+
+.message.error {
+  background-color: rgba(238, 68, 77, 0.12);
+  color: var(--felt-coral);
+  border: 2px dashed var(--felt-coral);
+}
+
+.request-btn {
+  margin-top: 0.85rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: inherit;
+  font-weight: 900;
+  border: 2px dashed rgba(7, 0, 44, 0.32);
+  box-shadow: 0 0 0 3px var(--felt-gold);
+  cursor: pointer;
+}
+
+/* Lector digital */
+.reader-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px dashed rgba(7, 0, 44, 0.18);
+}
+
+.reader-header h2 {
+  color: var(--felt-ink);
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-size: 1.55rem;
+}
+
+.back-btn {
+  background-color: var(--felt-cream);
+  color: var(--felt-indigo);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px dashed var(--felt-indigo);
+  cursor: pointer;
+}
+
+.story-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.story-page {
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed var(--felt-sky);
+  border-radius: 20px 16px 22px 17px;
+  box-shadow: 0 0 0 4px var(--felt-cream), var(--felt-depth);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-/* Layout vertical en todas las pantallas */
+.story-page p {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.digital-illustration {
+  width: 110px;
+  height: 110px;
+  margin-bottom: 0.9rem;
+}
+
+.digital-illustration :deep(svg) {
+  width: 100%;
+  height: 100%;
+}
+
+.reader-actions {
+  margin-top: 1.75rem;
+}
+
+/* Guía del Zine */
+.zine-instructions {
+  margin-top: 1.75rem;
+  background-color: #e6f4df;
+  background-image: var(--felt-fiber);
+  border: 2px dashed var(--felt-green);
+  box-shadow: 0 0 0 4px #e6f4df;
+  border-radius: 20px;
+  padding: 1.4rem;
+  text-align: left;
+}
+
+.zine-instructions h3 {
+  color: var(--felt-ink);
+  margin: 0 0 1.1rem;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
 .instructions-layout {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: center;
 }
 
-/* Control del tamaño de la imagen */
 .instructions-image {
   width: 100%;
-  max-width: 500px; /* Evita que la imagen sea inmensa en PC */
-  display: flex;
-  justify-content: center;
+  max-width: 480px;
 }
+
 .instructions-image img {
   width: 100%;
   height: auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-  border: 1px solid #ddd;
+  border-radius: 14px;
+  border: 2px dashed rgba(7, 0, 44, 0.25);
+  display: block;
 }
 
-/* Estilos de texto */
-.instructions-text {
-  width: 100%;
-}
 .instructions-text ol {
-  padding-left: 1.2rem;
-  color: #555;
-  font-size: 0.95rem;
+  padding-left: 1.25rem;
+  color: var(--felt-ink);
+  font-size: 0.94rem;
+  font-weight: 700;
   line-height: 1.6;
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
 }
+
 .instructions-text li {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 
 .pro-tip {
-  background-color: #fff3cd;
-  color: #856404;
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  background-color: #fde3a7;
+  color: var(--felt-ink);
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
   margin: 0;
-  border-left: 4px solid #ffeeba;
-}
-
-/* Estilos de la Vista Digital */
-.reader-card { background: #ffffff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); width: 100%; max-width: 500px; }
-.reader-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; border-bottom: 2px dashed #eee; padding-bottom: 1rem; }
-.reader-header h2 { color: #333; margin-bottom: 1rem; text-align: center; }
-.back-btn { background: none; border: none; color: #4A90E2; font-weight: bold; cursor: pointer; padding: 0.5rem; }
-.back-btn:hover { text-decoration: underline; }
-
-.story-feed { display: flex; flex-direction: column; gap: 1.5rem; }
-.story-page { background: #fcfcfc; border: 1px solid #f0f0f0; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.5s ease-in-out; }
-.story-page p { font-size: 1.1rem; color: #444; line-height: 1.5; margin: 0; }
-.digital-illustration { width: 100px; height: 100px; margin-bottom: 1rem; }
-.digital-illustration :deep(svg) { width: 100%; height: 100%; }
-
-.reader-actions { margin-top: 2rem; display: flex; justify-content: center; }
-.download-btn { background-color: #333; color: white; border: none; padding: 1rem 1.5rem; font-size: 1rem; font-weight: bold; border-radius: 12px; cursor: pointer; width: 100%; transition: background 0.2s; }
-.download-btn:hover { background-color: #000; }
-
-
-.header-with-credits {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1.5rem;
-}
-.credits-badge {
-  background-color: #fff3cd;
-  color: #856404;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 0.9rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  border: 1px solid #ffeeba;
+  border: 1.5px dashed var(--felt-gold);
 }
 </style>

@@ -3,14 +3,20 @@
     <Navbar />
 
     <main>
-      <!-- SECCIÓN 1: Inicio (Hero + Tarjetas Centrales) -->
+      <!-- SECCIÓN 1: Inicio (Hero + 3 Tarjetas) -->
       <section id="inicio" class="section hero-section">
-        <h1 class="hero-title">Pequeños héroes.<br><span class="highlight">Grandes aventuras.</span></h1>
-        <p class="hero-subtitle">Recursos digitales para acompañar la crianza y crear un lugar seguro a través del poder de las historias.</p>
-        
+        <span class="hero-kicker">Crianza con imaginación</span>
+        <h1 class="hero-title">
+          Pequeños héroes.<br />
+          <span class="highlight">Grandes aventuras.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Recursos digitales para acompañar la crianza y crear un lugar seguro a través del poder de las historias y las emociones.
+        </p>
+
         <div class="cards-container">
-          <!-- TARJETA 1: Guía Gratis -->
-          <ServiceCard 
+          <!-- TARJETA 1: Manuales -->
+          <ServiceCard
             @click="navegarA('capture')"
             title="Manuales de Apoyo"
             description="Descarga nuestras guías prácticas para fortalecer la autoestima y validar emociones sin perder la paciencia."
@@ -20,15 +26,27 @@
             :isAvailable="true"
             class="interactive-card"
           />
-          
-          <!-- TARJETA 2: Portal de Historias (Storyteller ya disponible) -->
-          <ServiceCard 
+
+          <!-- TARJETA 2: Portal de Historias -->
+          <ServiceCard
             @click="navegarA('StorytellerStart')"
             title="Portal de Historias"
             description="Un universo interactivo donde las narrativas se adaptan para ayudar a tus hijos a enfrentar sus propios retos."
-            badge="¡Nuevo!"
+            badge="Disponible"
             btnText="Entrar al Portal"
             headerColor="#f8bb4a"
+            :isAvailable="true"
+            class="interactive-card"
+          />
+
+          <!-- TARJETA 3: Traductor de Emociones -->
+          <ServiceCard
+            @click="navegarA('BetiluTranslator')"
+            title="Traductor de Emociones"
+            description="Pregúntale a Beti-Lú qué hay detrás de las palabras y conductas de tus hijos (3 a 10 años) con guías prácticas."
+            badge="¡Nuevo!"
+            btnText="Abrir Traductor"
+            headerColor="#8d3bc6"
             :isAvailable="true"
             class="interactive-card"
           />
@@ -37,27 +55,62 @@
 
       <!-- SECCIÓN 2: Acerca de -->
       <section id="acerca-de" class="section alt-section">
-        <h2 class="section-title">¿Qué es Beguka?</h2>
-        <div class="section-content text-center">
-          <p>No somos psicólogos ni terapeutas de traje. Somos guías de aventura.</p>
-          <p>Creemos que la lógica de los adultos rara vez funciona con los niños. Por eso, hemos creado un personaje que habla en su idioma para ayudarlos a descubrir que sus diferencias son, en realidad, sus mayores superpoderes.</p>
+        <div class="felt-story-box dark-patch">
+          <span class="craft-btn btn-tl" aria-hidden="true"></span>
+          <span class="craft-btn btn-tr" aria-hidden="true"></span>
+          <h2 class="section-title">¿Qué es Beguka?</h2>
+          <div class="section-content text-center">
+            <p>No somos psicólogos ni terapeutas de traje. Somos guías de aventura.</p>
+            <p>
+              Creemos que la lógica de los adultos rara vez funciona con los niños. Por eso, hemos creado un personaje que habla en su idioma para ayudarlos a descubrir que sus diferencias son, en realidad, sus mayores superpoderes.
+            </p>
+          </div>
         </div>
       </section>
 
       <!-- SECCIÓN 3: Comunidad -->
       <section id="comunidad" class="section text-center">
         <h2 class="section-title">Únete a la Misión</h2>
-        <p class="section-content">No estás solo en esto. Miles de papás están aprendiendo a cambiar los regaños por mejores historias.</p>
-        <h3 class="section-title">Síguemos en:</h3>
-        <a href="https://www.instagram.com/betilu.beguka/" target="_blank" class="action-link">Instagram</a>
-        <a href="https://www.facebook.com/profile.php?id=61593861926722" target="_blank" class="action-link">Facebook</a>
+        <p class="section-content">
+          No estás solo en esto. Miles de papás están aprendiendo a cambiar los regaños por mejores historias.
+        </p>
+        <div class="social-row">
+          <a
+            href="https://www.instagram.com/betilu.beguka/"
+            target="_blank"
+            rel="noopener"
+            class="social-patch ig-patch"
+          >
+            Instagram
+          </a>
+          <a
+            href="https://www.facebook.com/profile.php?id=61593861926722"
+            target="_blank"
+            rel="noopener"
+            class="social-patch fb-patch"
+          >
+            Facebook
+          </a>
+          <a
+            href="https://www.tiktok.com/@betilu.beguka"
+            target="_blank"
+            rel="noopener"
+            class="social-patch tt-patch"
+          >
+            TikTok
+          </a>
+        </div>
       </section>
 
       <!-- SECCIÓN 4: Contacto -->
       <section id="contacto" class="section alt-section text-center">
         <h2 class="section-title">¿Necesitas ayuda?</h2>
-        <p class="section-content">Mándanos un mensaje y te responderemos antes de que termine la próxima misión.</p>
-        <a href="mailto:contacto.beguka@gmail.com" class="action-btn">contacto.beguka@gmail.com</a>
+        <p class="section-content">
+          Mándanos un mensaje y te responderemos antes de que termine la próxima misión.
+        </p>
+        <a href="mailto:contacto.beguka@gmail.com" class="action-btn">
+          contacto.beguka@gmail.com
+        </a>
       </section>
     </main>
 
@@ -66,7 +119,6 @@
 </template>
 
 <script setup>
-// 1. Importamos useRouter para poder navegar entre páginas
 import { useRouter } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
@@ -74,183 +126,201 @@ import ServiceCard from '@/components/ServiceCard.vue'
 
 const router = useRouter()
 
-// 2. Función que recibe el nombre de la ruta y nos redirige
 const navegarA = (nombreRuta) => {
   router.push({ name: nombreRuta })
 }
 </script>
 
-<style>
-#app {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  display: block; /* Vite a veces lo pone en flex */
-}
-
-html, body {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden; /* Evita cualquier scroll horizontal accidental */
-}
-/* CSS GLOBAL PARA EL COMPORTAMIENTO DE LA SPA */
-html {
-  scroll-behavior: smooth;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #fffae4;
-  color: #07002C;
-}
-
+<style scoped>
 .app-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.section {
-  padding: 80px 20px;
-  width: 100%;
-  max-width: 100%; /* Forzamos a que el fondo llegue de orilla a orilla siempre */
-  box-sizing: border-box; /* Evita que el padding cause un scroll horizontal */
-  margin: 0; 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+main {
+  padding-top: 72px;
+  padding-bottom: 52px;
 }
-.alt-section {
-  background-color: #07002C;
-  color: #fffae4;
+
+.section {
+  padding: 72px 20px;
   width: 100%;
-  max-width: 100%;
-  padding: 80px 20px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
+  background-color: var(--felt-cream);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 65%),
+    var(--felt-fiber);
+}
+
+.alt-section {
+  background-color: var(--felt-ink);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-cream);
+  border-top: 3px dashed rgba(248, 187, 74, 0.55);
+  border-bottom: 3px dashed rgba(248, 187, 74, 0.55);
 }
 
 .alt-section .section-title {
-  color: #00abf3;
+  color: var(--felt-gold);
 }
 
 .hero-section {
   text-align: center;
-  padding-top: 100px;
+  padding-top: 64px;
+}
+
+.hero-kicker {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-weight: 900;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 2px dashed rgba(7, 0, 44, 0.3);
+  box-shadow: 0 0 0 4px var(--felt-gold), 0 5px 10px rgba(7, 0, 44, 0.14);
+  transform: rotate(-1.2deg);
 }
 
 .hero-title {
-  font-size: 3.5rem;
-  margin: 0 0 20px 0;
-  color: #07002C;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  margin: 0 0 1rem 0;
+  line-height: 1.1;
+  color: var(--felt-ink);
 }
 
 .highlight {
-  color: #00abf3;
+  color: var(--felt-sky);
 }
 
 .hero-subtitle {
-  font-size: 1.2rem;
-  max-width: 600px;
-  margin: 0 auto 50px auto;
+  font-size: 1.15rem;
+  font-weight: 700;
+  max-width: 620px;
+  margin: 0 auto 3rem auto;
   line-height: 1.6;
+  opacity: 0.88;
 }
 
 .cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2.25rem;
   width: 100%;
-  max-width: 900px;
+  max-width: 1120px;
+  padding: 0.5rem;
+  box-sizing: border-box;
 }
 
+.interactive-card {
+  cursor: pointer;
+}
+
+.felt-story-box {
+  position: relative;
+  max-width: 760px;
+  padding: 2.25rem 2rem;
+  border-radius: 28px 22px 30px 24px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 2.5px dashed rgba(0, 171, 243, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-coral); }
+.btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-sky); }
+
 .section-title {
-  font-size: 2.5rem;
-  margin-bottom: 30px;
-  color: #07002C;
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+  margin: 0 0 1.25rem 0;
+  color: var(--felt-ink);
 }
 
 .section-content {
-  font-size: 1.2rem;
-  max-width: 700px;
-  line-height: 1.6;
-  margin-bottom: 20px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  max-width: 680px;
+  line-height: 1.65;
+  margin: 0 auto 1rem auto;
 }
 
 .text-center {
   text-align: center;
 }
 
-.action-link {
-  color: #00abf3;
-  font-weight: bold;
-  font-size: 1.2rem;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
+.social-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.social-patch {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: 18px 14px 20px 15px;
+  color: var(--felt-white);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px dashed rgba(255, 255, 255, 0.78);
+  transition: transform 0.15s ease;
+}
+
+.ig-patch {
+  background-color: var(--felt-purple);
+  background-image: var(--felt-fiber-light);
+  box-shadow: 0 0 0 4px var(--felt-purple), var(--felt-depth), 0 6px 14px rgba(7, 0, 44, 0.18);
+  transform: rotate(-1.5deg);
+}
+
+.fb-patch {
+  background-color: var(--felt-sky);
+  background-image: var(--felt-fiber-light);
+  box-shadow: 0 0 0 4px var(--felt-sky), var(--felt-depth), 0 6px 14px rgba(7, 0, 44, 0.18);
+  transform: rotate(1.5deg);
+}
+
+
+
+.tt-patch {
+  background-color: var(--felt-coral);
+  background-image: var(--felt-fiber-light);
+  box-shadow: 0 0 0 4px var(--felt-coral), var(--felt-depth), 0 6px 14px rgba(7, 0, 44, 0.18);
+  transform: rotate(-1deg);
+}
+
+.social-patch:hover {
+  transform: rotate(0deg) translateY(-3px);
 }
 
 .action-btn {
   display: inline-block;
-  background-color: #f8bb4a;
-  color: #07002C;
-  padding: 15px 30px;
-  font-size: 1.2rem;
-  font-weight: bold;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.9rem;
+  border-radius: 18px 15px 20px 16px;
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
   text-decoration: none;
-  border: 3px solid #07002C;
-  border-radius: 10px;
-  margin-top: 20px;
-  box-shadow: 4px 4px 0px 0px #00abf3;
-  transition: transform 0.2s;
+  border: 2px dashed rgba(7, 0, 44, 0.35);
+  box-shadow: 0 0 0 5px var(--felt-gold), var(--felt-depth), 0 8px 18px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
 }
 
 .action-btn:hover {
-  transform: translateY(-3px);
-}
-
-/* 1. Compensa el espacio de los menús fijos */
-main {
-  padding-top: 75px; /* Alto del Navbar */
-  padding-bottom: 45px; /* Alto del Footer compacto */
-}
-
-/* 2. Textura de cuaderno para secciones claras (Inicio, Comunidad) */
-.section:not(.alt-section) {
-  background-color: #fffae4;
-  /* Dibuja la línea roja vertical a los 40px y las líneas azules horizontales cada 30px */
-  background-image: 
-    linear-gradient(90deg, transparent 40px, rgba(234, 67, 53, 0.4) 40px, rgba(234, 67, 53, 0.4) 42px, transparent 42px),
-    linear-gradient(rgba(0, 171, 243, 0.15) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 30px;
-}
-
-/* 3. Textura de cuaderno para secciones oscuras (Acerca de, Contacto) */
-.alt-section {
-  background-color: #07002C;
-  /* Dibuja la línea amarilla vertical y líneas crema tenues horizontales */
-  background-image: 
-    linear-gradient(90deg, transparent 40px, rgba(248, 187, 74, 0.4) 40px, rgba(248, 187, 74, 0.4) 42px, transparent 42px),
-    linear-gradient(rgba(255, 250, 228, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 30px;
-}
-
-/* (Opcional) Aseguramos que el contenido principal de la sección quede por encima del fondo */
-.section-content, .hero-title, .hero-subtitle, .cards-container, .section-title {
-  position: relative;
-  z-index: 2;
-}
-
-.interactive-card {
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.interactive-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px) rotate(-0.8deg);
 }
 </style>

@@ -11,30 +11,36 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: #07002C;
-  color: #fffae4;
-  padding: 10px 30px;
+  background-color: var(--felt-ink);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-cream);
+  padding: 0.65rem 1.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 3px solid #f8bb4a;
+  border-top: 2.5px dashed var(--felt-gold);
+  box-shadow: 0 -4px 0 var(--felt-ink), 0 -6px 14px rgba(7, 0, 44, 0.16);
   box-sizing: border-box;
   z-index: 100;
   font-size: 0.85rem;
 }
 
 .footer-brand {
-  color: #00abf3;
-  font-weight: 900;
-  font-size: 1.1rem;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  color: var(--felt-sky);
+  font-weight: 700;
+  font-size: 1.15rem;
 }
 
 .footer-copy {
-  opacity: 0.8;
+  opacity: 0.85;
+  font-weight: 700;
 }
 
-/* En celulares, ocultamos el texto largo para que no se amontone */
 @media (max-width: 480px) {
+  .footer {
+    padding: 0.6rem 1rem;
+  }
   .footer-copy {
     font-size: 0.75rem;
   }

@@ -8,7 +8,7 @@ const router = useRouter()
 const form = ref({
   name: '',
   email: '',
-  website: '', 
+  website: '',
   isHuman: false
 })
 
@@ -17,7 +17,7 @@ const errorMessage = ref('')
 
 const submitLead = async () => {
   errorMessage.value = ''
-  
+
   if (form.value.website !== '') {
     console.warn('Bot detectado')
     return
@@ -31,7 +31,7 @@ const submitLead = async () => {
   isLoading.value = true
 
   try {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('leads')
       .insert([
         { full_name: form.value.name, email: form.value.email }
@@ -43,9 +43,7 @@ const submitLead = async () => {
       throw error
     }
 
-    // Usamos directamente el correo que el usuario escribió en el formulario
     router.push({ name: 'upsell', query: { email: form.value.email } })
-
   } catch (error) {
     errorMessage.value = error.message || 'Ocurrió un error al procesar tu solicitud.'
   } finally {
@@ -57,18 +55,42 @@ const submitLead = async () => {
 <template>
   <div class="page-wrapper">
     <div class="capture-container">
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
+      <div class="top-row">
+        <router-link :to="{ name: 'home' }" class="back-link">← Volver al inicio</router-link>
+        <span class="free-badge">Material gratuito</span>
+      </div>
+
       <h1>Descarga la Guía Gratuita</h1>
-      <p class="subtitle">Ingresa tus datos para recibir el material directamente en tu correo.</p>
+      <p class="subtitle">
+        Ingresa tus datos para recibir el material directamente en tu correo.
+      </p>
 
       <form @submit.prevent="submitLead" class="lead-form">
         <div class="form-group">
           <label for="name">Nombre</label>
-          <input v-model="form.name" type="text" id="name" required placeholder="Tu nombre" />
+          <input
+            v-model="form.name"
+            type="text"
+            id="name"
+            required
+            placeholder="Tu nombre"
+            :disabled="isLoading"
+          />
         </div>
 
         <div class="form-group">
           <label for="email">Correo Electrónico</label>
-          <input v-model="form.email" type="email" id="email" required placeholder="tu@correo.com" />
+          <input
+            v-model="form.email"
+            type="email"
+            id="email"
+            required
+            placeholder="tu@correo.com"
+            :disabled="isLoading"
+          />
         </div>
 
         <div class="honey-trap" aria-hidden="true">
@@ -77,15 +99,17 @@ const submitLead = async () => {
         </div>
 
         <div class="form-group checkbox-group">
-          <input v-model="form.isHuman" type="checkbox" id="human-check" />
-          <label for="human-check" class="human-label">Soy humano y acepto recibir la guía</label>
+          <input v-model="form.isHuman" type="checkbox" id="human-check" :disabled="isLoading" />
+          <label for="human-check" class="human-label">
+            Soy humano y acepto recibir la guía gratuita en mi correo.
+          </label>
         </div>
 
         <div v-if="errorMessage" class="error-container">
           <p class="error-msg">{{ errorMessage }}</p>
         </div>
 
-        <button type="submit" :disabled="isLoading">
+        <button type="submit" class="submit-btn" :disabled="isLoading">
           {{ isLoading ? 'Procesando...' : 'Obtener Guía Ahora' }}
         </button>
       </form>
@@ -94,148 +118,205 @@ const submitLead = async () => {
 </template>
 
 <style scoped>
-/* Definición de la paleta de colores global para esta vista */
 .page-wrapper {
-  --c-dark: #07002C;
-  --c-light: #fffae4;
-  --c-red: #ee444d;
-  --c-yellow: #f8bb4a;
-  --c-green: #89cb72;
-  --c-blue: #00abf3;
-  --c-purple: #8d3bc6;
-
-  width: 100vw;
-  min-height: 100vh;
-  min-width: 600 px;
-  background-color: var(--c-light);
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--felt-cream);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 65%),
+    var(--felt-fiber);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--c-dark);
+  padding: 1.5rem 1rem;
+  color: var(--felt-ink);
 }
 
 .capture-container {
+  position: relative;
   width: 100%;
-  max-width: 600px;
-  background-color: white;
-  padding: 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(7, 0, 44, 0.1);
-  border-top: 5px solid var(--c-purple); /* Acento visual en la tarjeta */
+  max-width: 540px;
+  box-sizing: border-box;
+  background-color: var(--felt-white);
+  background-image: var(--felt-fiber);
+  padding: 2.25rem 2rem;
+  border-radius: 28px 22px 30px 24px / 22px 28px 24px 26px;
+  border: 2.5px dashed rgba(141, 59, 198, 0.5);
+  box-shadow:
+    0 0 0 7px var(--felt-white),
+    var(--felt-depth),
+    0 12px 24px -4px rgba(7, 0, 44, 0.16);
+}
+
+.btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-purple); transform: rotate(-8deg); }
+.btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-green); transform: rotate(10deg); }
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.4rem 0 1.25rem;
+}
+
+.back-link {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--felt-indigo);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.free-badge {
+  background-color: var(--felt-green);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(7, 0, 44, 0.3);
+  box-shadow: 0 0 0 3px var(--felt-green), 0 3px 6px rgba(7, 0, 44, 0.14);
+  transform: rotate(1.2deg);
 }
 
 h1 {
-  font-size: 1.8rem;
-  margin-bottom: 0.5rem;
-  color: var(--c-dark);
+  font-size: 1.75rem;
+  margin: 0 0 0.45rem;
+  color: var(--felt-ink);
   text-align: center;
-  font-weight: 800;
 }
 
 .subtitle {
   text-align: center;
-  font-size: 0.95rem;
-  margin-bottom: 2rem;
-  opacity: 0.8;
-  line-height: 1.4;
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin: 0 0 1.75rem;
+  opacity: 0.82;
+  line-height: 1.45;
 }
 
 .form-group {
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.15rem;
   display: flex;
   flex-direction: column;
 }
 
 label {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 800;
   margin-bottom: 0.4rem;
-  color: var(--c-dark);
+  color: var(--felt-ink);
 }
 
-input[type="text"], input[type="email"] {
-  padding: 0.8rem 1rem;
-  border: 1px solid rgba(7, 0, 44, 0.2);
-  border-radius: 6px;
-  font-size: 1rem;
-  background-color: var(--c-light);
-  color: var(--c-dark);
-  transition: border-color 0.2s;
+input[type="text"],
+input[type="email"] {
+  padding: 0.82rem 1rem;
+  border: 2px dashed rgba(7, 0, 44, 0.28);
+  border-radius: 16px 14px 17px 15px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  box-shadow: inset 0 2px 4px rgba(7, 0, 44, 0.08);
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
-input[type="text"]:focus, input[type="email"]:focus {
+input[type="text"]:focus,
+input[type="email"]:focus {
   outline: none;
-  border-color: var(--c-blue);
-  box-shadow: 0 0 0 3px rgba(0, 171, 243, 0.1);
+  border-color: var(--felt-sky);
+  background-color: var(--felt-white);
 }
 
 .checkbox-group {
   flex-direction: row;
   align-items: flex-start;
-  gap: 0.5rem;
-  background-color: rgba(137, 203, 114, 0.1); /* Fondo verde tenue para confianza */
-  padding: 1rem;
-  border-radius: 6px;
-  border: 1px solid rgba(137, 203, 114, 0.3);
+  gap: 0.65rem;
+  background-color: #e6f4df;
+  background-image: var(--felt-fiber);
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  border: 2px dashed var(--felt-green);
+  box-shadow: 0 0 0 3px #e6f4df;
 }
 
 .human-label {
   margin-bottom: 0;
-  font-size: 0.85rem;
-  line-height: 1.3;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
   cursor: pointer;
 }
 
 input[type="checkbox"] {
-  margin-top: 0.15rem;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
   cursor: pointer;
-  accent-color: var(--c-green);
+  accent-color: var(--felt-indigo);
 }
 
 .honey-trap {
-  position: absolute; 
+  position: absolute;
   left: -9999px;
 }
 
-button {
+.submit-btn {
   width: 100%;
-  padding: 1rem;
-  background-color: var(--c-blue);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.05rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform 0.1s, background-color 0.2s;
+  padding: 0.95rem 1.25rem;
   margin-top: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0, 171, 243, 0.3);
+  background-color: var(--felt-sky);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-white);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  border: 2px dashed rgba(255, 255, 255, 0.78);
+  border-radius: 18px 15px 20px 16px;
+  box-shadow:
+    0 0 0 4px var(--felt-sky),
+    var(--felt-depth),
+    0 6px 14px rgba(7, 0, 44, 0.2);
+  cursor: pointer;
+  transition: transform 0.12s ease;
 }
 
-button:hover:not(:disabled) {
-  background-color: #0098d9;
-  transform: translateY(-1px);
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
 
-button:disabled {
-  background-color: #a0a0a0;
+.submit-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .error-container {
-  background-color: rgba(238, 68, 77, 0.1);
-  border-left: 4px solid var(--c-red);
-  padding: 0.8rem;
-  border-radius: 4px;
+  background-color: rgba(238, 68, 77, 0.12);
+  border: 2px dashed var(--felt-coral);
+  padding: 0.75rem 0.95rem;
+  border-radius: 14px;
   margin-bottom: 1rem;
 }
 
 .error-msg {
-  color: var(--c-red);
-  font-size: 0.85rem;
-  font-weight: 600;
+  color: var(--felt-coral);
+  font-size: 0.86rem;
+  font-weight: 800;
   margin: 0;
+}
+
+@media (max-width: 480px) {
+  .capture-container {
+    padding: 1.75rem 1.25rem;
+  }
 }
 </style>

@@ -9,30 +9,28 @@ const errorMessage = ref('')
 const fetchUsers = async () => {
   loading.value = true
   errorMessage.value = ''
-  
-  // Traemos a todos los usuarios, ordenando primero a los que solicitaron créditos
+
   const { data, error } = await supabaseStoryteller
     .from('profiles')
     .select('*')
     .order('credit_requested', { ascending: false })
     .order('created_at', { ascending: false })
-  
+
   if (error) {
     errorMessage.value = 'Error al cargar usuarios. ¿Eres administrador?'
     console.error(error)
   } else {
     users.value = data
   }
-  
+
   loading.value = false
 }
 
 const grantCredits = async (userId, currentCredits) => {
-  // Le sumamos 3 créditos y apagamos la alarma de solicitud
   const { error } = await supabaseStoryteller
     .from('profiles')
-    .update({ 
-      credits_available: currentCredits + 3,
+    .update({
+      credits_available: (currentCredits ?? 0) + 3,
       credit_requested: false
     })
     .eq('id', userId)
@@ -40,7 +38,7 @@ const grantCredits = async (userId, currentCredits) => {
   if (error) {
     alert('Error al otorgar créditos')
   } else {
-    fetchUsers() // Recargamos la lista para ver los cambios
+    fetchUsers()
   }
 }
 
@@ -52,24 +50,28 @@ onMounted(() => {
 <template>
   <div class="admin-container">
     <div class="admin-card">
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
       <h2 class="title">Panel de Control</h2>
-      <p class="subtitle">Gestión de usuarios y créditos</p>
+      <p class="subtitle">Gestión de usuarios y créditos compartidos</p>
 
       <div v-if="loading" class="loading">Cargando datos...</div>
       <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
 
       <div v-if="!loading && users.length > 0" class="users-list">
-        <!-- Tarjeta individual por cada usuario -->
-        <div 
-          v-for="user in users" 
-          :key="user.id" 
+        <div
+          v-for="user in users"
+          :key="user.id"
           :class="['user-row', { 'has-request': user.credit_requested }]"
         >
           <div class="user-info">
             <span class="email">{{ user.email }}</span>
-            <span class="credits">Créditos: <strong>{{ user.credits_available }}</strong></span>
+            <span class="credits">
+              Créditos: <strong>{{ user.credits_available ?? 0 }}</strong>
+            </span>
           </div>
-          
+
           <div class="actions">
             <span v-if="user.credit_requested" class="badge">¡Solicita créditos!</span>
             <button @click="grantCredits(user.id, user.credits_available)" class="grant-btn">
@@ -78,48 +80,149 @@ onMounted(() => {
           </div>
         </div>
       </div>
-      
     </div>
   </div>
 </template>
 
 <style scoped>
-.admin-container { padding: 1rem; max-width: 800px; margin: 0 auto; }
-.admin-card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-.title { font-size: 1.5rem; color: #333; margin-bottom: 0.5rem; }
-.subtitle { font-size: 0.95rem; color: #666; margin-bottom: 2rem; }
-
-.loading { text-align: center; color: #666; padding: 2rem; }
-.error { background: #FFEBEE; color: #C62828; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
-
-.users-list { display: flex; flex-direction: column; gap: 1rem; }
-.user-row { 
-  display: flex; justify-content: space-between; align-items: center; 
-  padding: 1rem; border: 1px solid #eee; border-radius: 8px; 
-  background-color: #fafafa; transition: all 0.2s;
+.admin-container {
+  padding: 0.5rem 0.25rem;
+  max-width: 780px;
+  margin: 0 auto;
 }
-/* Resaltar visualmente a los que piden ayuda */
+
+.admin-card {
+  position: relative;
+  background-color: var(--felt-white);
+  background-image: var(--felt-fiber);
+  padding: 2.25rem 1.85rem;
+  border-radius: 28px 22px 30px 24px / 22px 28px 24px 26px;
+  border: 2.5px dashed var(--felt-indigo);
+  box-shadow:
+    0 0 0 7px var(--felt-white),
+    var(--felt-depth),
+    0 12px 24px -4px rgba(7, 0, 44, 0.16);
+}
+
+.btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-indigo); transform: rotate(-8deg); }
+.btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-green); transform: rotate(10deg); }
+
+.title {
+  font-size: 1.6rem;
+  color: var(--felt-ink);
+  margin: 0.25rem 0 0.3rem;
+}
+
+.subtitle {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  opacity: 0.78;
+  margin: 0 0 1.75rem;
+}
+
+.loading {
+  text-align: center;
+  font-weight: 800;
+  opacity: 0.75;
+  padding: 2rem;
+}
+
+.error {
+  background-color: rgba(238, 68, 77, 0.12);
+  color: var(--felt-coral);
+  border: 2px dashed var(--felt-coral);
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 18px;
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed rgba(7, 0, 44, 0.2);
+}
+
 .user-row.has-request {
-  border-color: #FFB74D;
-  background-color: #FFF8E1;
+  background-color: #fde3a7;
+  border-color: var(--felt-coral);
+  box-shadow: 0 0 0 3px #fde3a7;
 }
 
-.user-info { display: flex; flex-direction: column; gap: 0.3rem; }
-.email { font-weight: 600; color: #333; }
-.credits { font-size: 0.85rem; color: #666; }
-
-.actions { display: flex; align-items: center; gap: 1rem; }
-.badge { background: #FF9800; color: white; padding: 0.3rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
-.grant-btn { 
-  background: #4CAF50; color: white; border: none; 
-  padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; 
-  font-weight: bold; transition: background 0.2s;
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
-.grant-btn:hover { background: #388E3C; }
 
-/* Responsive para móviles */
-@media (max-width: 500px) {
-  .user-row { flex-direction: column; align-items: flex-start; gap: 1rem; }
-  .actions { width: 100%; justify-content: space-between; }
+.email {
+  font-weight: 800;
+  color: var(--felt-ink);
+}
+
+.credits {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  background-color: var(--felt-coral);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-white);
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  border: 1.5px dashed rgba(255, 255, 255, 0.75);
+}
+
+.grant-btn {
+  background-color: var(--felt-green);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: inherit;
+  border: 2px dashed rgba(7, 0, 44, 0.32);
+  padding: 0.5rem 1rem;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 900;
+  box-shadow: 0 0 0 3px var(--felt-green), var(--felt-depth), 0 4px 8px rgba(7, 0, 44, 0.14);
+  transition: transform 0.12s ease;
+}
+
+.grant-btn:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 540px) {
+  .user-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 </style>

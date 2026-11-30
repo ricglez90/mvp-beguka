@@ -17,14 +17,14 @@ onMounted(() => {
 
 const initiateCheckout = () => {
   isLoading.value = true
-  
+
   setTimeout(() => {
-    router.push({ 
-      name: 'mock-checkout', 
-      query: { 
+    router.push({
+      name: 'mock-checkout',
+      query: {
         email: leadEmail.value,
-        product: 'manual-crianza-v1' 
-      } 
+        product: 'manual-crianza-v1'
+      }
     })
   }, 800)
 }
@@ -33,16 +33,20 @@ const initiateCheckout = () => {
 <template>
   <div class="page-wrapper">
     <div class="sales-container">
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
       <div class="success-banner">
         🎁 ¡Éxito! Tu material gratuito va en camino a tu correo.
       </div>
-      
+
       <div class="presale-badge">Lanzamiento Oficial: Próximamente</div>
-      
+
       <h2>Muy pronto: Guía Completa</h2>
-      
+
       <p class="pitch">
-        El material que acabas de pedir te dará las bases, pero nuestra <strong>Guía Práctica Completa</strong> te dará el plan paso a paso. 
+        El material que acabas de pedir te dará las bases, pero nuestra
+        <strong>Guía Práctica Completa</strong> te dará el plan paso a paso.
         Actualmente estamos dando los últimos toques a la versión final.
       </p>
 
@@ -53,194 +57,161 @@ const initiateCheckout = () => {
             <li>✓ Ejercicios prácticos para seguir durante 10 semanas</li>
             <li>✓ Manual de padres para el seguimiento</li>
             <li>✓ Formatos disponibles: Color y Coloreable (B/N)</li>
-            <!-- <li>✓ Acceso anticipado antes que el público general</li> -->
           </ul>
         </div>
-        
-        <!-- <div class="urgency-box">
-          <p><strong>Oferta exclusiva de preventa:</strong></p>
-          <div class="price-tag">
-            <span class="original-price">$30 USD</span>
-            <span class="discount-price">$15 USD</span>
-          </div>
-        </div> -->
       </div>
 
-
-
-     <button @click="router.push({ name: 'capture' })" class="decline-button" :disabled="isLoading">
-      No gracias, me conformo con el material gratuito por ahora
-    </button>
+      <button
+        @click="router.push({ name: 'home' })"
+        class="decline-button"
+        :disabled="isLoading"
+      >
+        Volver al inicio por ahora
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .page-wrapper {
-  --c-dark: #07002C;
-  --c-light: #fffae4;
-  --c-red: #ee444d;
-  --c-yellow: #f8bb4a;
-  --c-green: #89cb72;
-  --c-blue: #00abf3;
-  --c-purple: #8d3bc6;
-
-  min-height: 100vh;
-  background-color: var(--c-light);
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--felt-cream);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 65%),
+    var(--felt-fiber);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--c-dark);
-  padding: 1rem;
+  color: var(--felt-ink);
+  padding: 1.5rem 1rem;
 }
 
 .sales-container {
+  position: relative;
   width: 100%;
-  max-width: 550px;
-  background-color: white;
-  padding: 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(7, 0, 44, 0.1);
+  max-width: 560px;
+  box-sizing: border-box;
+  background-color: var(--felt-white);
+  background-image: var(--felt-fiber);
+  padding: 2.35rem 2rem;
+  border-radius: 28px 22px 30px 24px / 22px 28px 24px 26px;
+  border: 2.5px dashed var(--felt-gold);
+  box-shadow:
+    0 0 0 7px var(--felt-white),
+    var(--felt-depth),
+    0 12px 24px -4px rgba(7, 0, 44, 0.16);
   text-align: center;
-  border-top: 5px solid var(--c-yellow);
 }
 
+.btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-gold); transform: rotate(-10deg); }
+.btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-coral); transform: rotate(8deg); }
+
 .success-banner {
-  background-color: rgba(137, 203, 114, 0.15);
-  color: #2b6118;
-  padding: 1rem;
-  border-radius: 8px;
-  font-weight: 600;
-  margin-bottom: 2rem;
-  border: 1px solid var(--c-green);
+  background-color: #e6f4df;
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  margin: 0.5rem 0 1.5rem;
+  border: 2px dashed var(--felt-green);
+  box-shadow: 0 0 0 3px #e6f4df, var(--felt-depth);
 }
 
 .presale-badge {
   display: inline-block;
-  background-color: var(--c-purple);
-  color: white;
-  padding: 0.4rem 1rem;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: bold;
+  background-color: var(--felt-purple);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-white);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.05em;
+  border: 1.5px dashed rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 3px var(--felt-purple), 0 4px 8px rgba(7, 0, 44, 0.16);
   margin-bottom: 1rem;
+  transform: rotate(-1deg);
 }
 
 h2 {
-  font-size: 1.8rem;
-  color: var(--c-dark);
-  margin-bottom: 1rem;
-  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--felt-ink);
+  margin: 0 0 0.85rem;
   line-height: 1.2;
 }
 
 .pitch {
-  font-size: 1.05rem;
-  line-height: 1.5;
-  margin-bottom: 2rem;
-  color: #4a4a4a;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.55;
+  margin: 0 0 1.65rem;
+  opacity: 0.85;
 }
 
 .product-card {
-  border: 2px solid rgba(7, 0, 44, 0.1);
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 2rem;
+  border-radius: 20px 16px 22px 17px;
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed var(--felt-sky);
+  box-shadow: 0 0 0 4px var(--felt-cream), var(--felt-depth);
+  margin-bottom: 1.75rem;
   text-align: left;
 }
 
 .product-info {
-  padding: 1.5rem;
-  background-color: rgba(0, 171, 243, 0.03);
+  padding: 1.35rem 1.4rem;
 }
 
 .product-info h3 {
-  margin-top: 0;
-  color: var(--c-blue);
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+  color: var(--felt-indigo);
 }
 
 .benefits {
   list-style: none;
   padding: 0;
-  margin: 1rem 0 0 0;
+  margin: 0;
 }
 
 .benefits li {
   margin-bottom: 0.6rem;
-  font-weight: 500;
-  color: var(--c-dark);
-}
-
-.urgency-box {
-  background-color: rgba(248, 187, 74, 0.15);
-  padding: 1.5rem;
-  border-top: 2px solid rgba(248, 187, 74, 0.3);
-  text-align: center;
-}
-
-.urgency-box p {
-  margin: 0 0 0.5rem 0;
-  color: var(--c-dark);
-}
-
-.price-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.original-price {
-  text-decoration: line-through;
-  color: var(--c-red);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.discount-price {
-  font-size: 2.2rem;
   font-weight: 800;
-  color: var(--c-dark);
+  font-size: 0.94rem;
+  color: var(--felt-ink);
 }
 
-.buy-button {
-  width: 100%;
-  padding: 1.2rem;
-  background-color: var(--c-yellow);
-  color: var(--c-dark);
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.1s;
-  margin-bottom: 1rem;
-  box-shadow: 0 4px 12px rgba(248, 187, 74, 0.4);
-}
-
-.buy-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background-color: #f6ad2b;
-}
-
-.buy-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+.benefits li:last-child {
+  margin-bottom: 0;
 }
 
 .decline-button {
-  background: none;
-  border: none;
-  color: #666;
-  text-decoration: underline;
-  cursor: pointer;
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: inherit;
+  font-weight: 800;
   font-size: 0.9rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(7, 0, 44, 0.3);
+  cursor: pointer;
+  transition: transform 0.12s ease;
 }
 
-.decline-button:hover {
-  color: var(--c-dark);
+.decline-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--felt-indigo);
+}
+
+@media (max-width: 480px) {
+  .sales-container {
+    padding: 1.75rem 1.25rem;
+  }
 }
 </style>

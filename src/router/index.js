@@ -14,6 +14,8 @@ import StorytellerLogin from '../views/storyteller/Login.vue'
 import StorytellerStart from '../views/storyteller/Start.vue'
 import StorytellerAdmin from '../views/storyteller/Admin.vue'
 
+import BetiluTranslator from '../views/emoTranslations/BetiluTranslator.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -37,6 +39,13 @@ const router = createRouter({
       path: '/mock-checkout',
       name: 'mock-checkout',
       component: MockCheckout
+    },
+
+    {
+      path: '/traductor',
+      name: 'BetiluTranslator',
+      component: BetiluTranslator,
+      meta: { requiresAuth: true } // Reutiliza automáticamente el guard de supabaseStoryteller
     },
 
     // --- RUTAS DEL PORTAL DE HISTORIAS ---
