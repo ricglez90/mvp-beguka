@@ -7,8 +7,8 @@
       <section id="inicio" class="section hero-section">
         <span class="hero-kicker">Crianza con imaginación</span>
         <h1 class="hero-title">
-          Pequeños héroes.<br />
-          <span class="highlight">Grandes aventuras.</span>
+          Exploremos Juntos<br />
+          <span class="highlight">Grandes aventuras</span>
         </h1>
         <p class="hero-subtitle">
           Recursos digitales para acompañar la crianza y crear un lugar seguro a través del poder de las historias y las emociones.
@@ -60,7 +60,7 @@
           <span class="craft-btn btn-tr" aria-hidden="true"></span>
           <h2 class="section-title">¿Qué es Beguka?</h2>
           <div class="section-content text-center">
-            <p>No somos psicólogos ni terapeutas de traje. Somos guías de aventura.</p>
+            <p>No somos psicólogos ni terapeutas de traje. Somos un grupo transdisciplinario por el bienestar emocional de tus peques.</p>
             <p>
               Creemos que la lógica de los adultos rara vez funciona con los niños. Por eso, hemos creado un personaje que habla en su idioma para ayudarlos a descubrir que sus diferencias son, en realidad, sus mayores superpoderes.
             </p>
@@ -73,6 +73,7 @@
         <h2 class="section-title">Únete a la Misión</h2>
         <p class="section-content">
           No estás solo en esto. Miles de papás están aprendiendo a cambiar los regaños por mejores historias.
+          Nuestra pequeña exploradora, Beti-Lú, te espera en:
         </p>
         <div class="social-row">
           <a
