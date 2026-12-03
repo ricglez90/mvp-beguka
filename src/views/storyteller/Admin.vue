@@ -2,7 +2,9 @@
 import { ref, onMounted } from 'vue'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 import OntologyManager from '@/components/admin/OntologyManager.vue'
+import AdminHelpModal from '@/components/admin/AdminHelpModal.vue'
 
+const showHelp = ref(false)
 const activeTab = ref('ontology') // 'ontology' | 'credits'
 
 const users = ref([])
@@ -56,9 +58,21 @@ onMounted(() => {
       <span class="craft-btn btn-tl" aria-hidden="true"></span>
       <span class="craft-btn btn-tr" aria-hidden="true"></span>
 
-      <h2 class="title">Panel de Control</h2>
-      <p class="subtitle">Revisión clínica del Diccionario de Beti-Lú y gestión de créditos</p>
-
+     <div class="admin-header-row">
+        <div>
+          <h2 class="title">Panel de Control</h2>
+          <p class="subtitle">Revisión clínica del Diccionario de Beti-Lú y gestión de créditos</p>
+        </div>
+        <button
+          type="button"
+          class="help-trigger-btn"
+          title="Guía de campos"
+          aria-label="Abrir guía de campos"
+          @click="showHelp = true"
+        >
+          ?
+        </button>
+      </div>
       <!-- Pestañas -->
       <div class="tabs-bar" role="tablist">
         <button
@@ -110,6 +124,7 @@ onMounted(() => {
         </div>
       </div>
     </div>
+    <AdminHelpModal v-model="showHelp" />
   </div>
 </template>
 
@@ -288,5 +303,38 @@ onMounted(() => {
     width: 100%;
     justify-content: space-between;
   }
+}
+
+.admin-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-header-row .subtitle {
+  margin-bottom: 0;
+}
+
+.help-trigger-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 2px dashed rgba(7, 0, 44, 0.35);
+  box-shadow: 0 0 0 3px var(--felt-gold), var(--felt-depth), 0 4px 8px rgba(7, 0, 44, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.help-trigger-btn:hover {
+  transform: translateY(-2px) rotate(6deg);
 }
 </style>
