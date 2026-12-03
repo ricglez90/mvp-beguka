@@ -1,6 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
+import OntologyManager from '@/components/admin/OntologyManager.vue'
+
+const activeTab = ref('ontology') // 'ontology' | 'credits'
 
 const users = ref([])
 const loading = ref(true)
@@ -54,29 +57,55 @@ onMounted(() => {
       <span class="craft-btn btn-tr" aria-hidden="true"></span>
 
       <h2 class="title">Panel de Control</h2>
-      <p class="subtitle">Gestión de usuarios y créditos compartidos</p>
+      <p class="subtitle">Revisión clínica del Diccionario de Beti-Lú y gestión de créditos</p>
 
-      <div v-if="loading" class="loading">Cargando datos...</div>
-      <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
-
-      <div v-if="!loading && users.length > 0" class="users-list">
-        <div
-          v-for="user in users"
-          :key="user.id"
-          :class="['user-row', { 'has-request': user.credit_requested }]"
+      <!-- Pestañas -->
+      <div class="tabs-bar" role="tablist">
+        <button
+          role="tab"
+          :aria-selected="activeTab === 'ontology'"
+          :class="['tab-btn', { active: activeTab === 'ontology' }]"
+          @click="activeTab = 'ontology'"
         >
-          <div class="user-info">
-            <span class="email">{{ user.email }}</span>
-            <span class="credits">
-              Créditos: <strong>{{ user.credits_available ?? 0 }}</strong>
-            </span>
-          </div>
+          📚 Diccionario Clínico
+        </button>
+        <button
+          role="tab"
+          :aria-selected="activeTab === 'credits'"
+          :class="['tab-btn', { active: activeTab === 'credits' }]"
+          @click="activeTab = 'credits'"
+        >
+          ⭐ Usuarios y Créditos
+        </button>
+      </div>
 
-          <div class="actions">
-            <span v-if="user.credit_requested" class="badge">¡Solicita créditos!</span>
-            <button @click="grantCredits(user.id, user.credits_available)" class="grant-btn">
-              +3 Créditos
-            </button>
+      <!-- Pestaña 1: Diccionario Clínico -->
+      <OntologyManager v-if="activeTab === 'ontology'" />
+
+      <!-- Pestaña 2: Créditos existentes -->
+      <div v-else>
+        <div v-if="loading" class="loading">Cargando datos...</div>
+        <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
+
+        <div v-if="!loading && users.length > 0" class="users-list">
+          <div
+            v-for="user in users"
+            :key="user.id"
+            :class="['user-row', { 'has-request': user.credit_requested }]"
+          >
+            <div class="user-info">
+              <span class="email">{{ user.email }}</span>
+              <span class="credits">
+                Créditos: <strong>{{ user.credits_available ?? 0 }}</strong>
+              </span>
+            </div>
+
+            <div class="actions">
+              <span v-if="user.credit_requested" class="badge">¡Solicita créditos!</span>
+              <button @click="grantCredits(user.id, user.credits_available)" class="grant-btn">
+                +3 Créditos
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -87,7 +116,7 @@ onMounted(() => {
 <style scoped>
 .admin-container {
   padding: 0.5rem 0.25rem;
-  max-width: 780px;
+  max-width: 820px;
   margin: 0 auto;
 }
 
@@ -95,7 +124,7 @@ onMounted(() => {
   position: relative;
   background-color: var(--felt-white);
   background-image: var(--felt-fiber);
-  padding: 2.25rem 1.85rem;
+  padding: 2rem 1.5rem;
   border-radius: 28px 22px 30px 24px / 22px 28px 24px 26px;
   border: 2.5px dashed var(--felt-indigo);
   box-shadow:
@@ -110,15 +139,44 @@ onMounted(() => {
 .title {
   font-size: 1.6rem;
   color: var(--felt-ink);
-  margin: 0.25rem 0 0.3rem;
+  margin: 0.25rem 0 0.25rem;
 }
 
 .subtitle {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--felt-ink);
   opacity: 0.78;
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.tabs-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  padding: 0.75rem 0.9rem;
+  border-radius: 16px;
+  border: 2px dashed rgba(7, 0, 44, 0.25);
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.tab-btn.active {
+  background-color: var(--felt-indigo);
+  background-image: var(--felt-fiber-light);
+  color: var(--felt-white);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 0 3px var(--felt-indigo), var(--felt-depth);
 }
 
 .loading {
@@ -216,6 +274,12 @@ onMounted(() => {
 }
 
 @media (max-width: 540px) {
+  .admin-card {
+    padding: 1.5rem 0.9rem;
+  }
+  .tabs-bar {
+    grid-template-columns: 1fr;
+  }
   .user-row {
     flex-direction: column;
     align-items: flex-start;
