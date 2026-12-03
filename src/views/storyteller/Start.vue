@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 
 const childName = ref('')
@@ -17,6 +17,76 @@ const pdfBase64Data = ref(null)
 
 const availableCredits = ref(0)
 const isLoadingCredits = ref(true)
+
+// Estado para la experiencia de carga
+const loadingStepIndex = ref(0)
+const loadingProgress = ref(0)
+let messageInterval = null
+let progressInterval = null
+
+const waitingPrompts = [
+  '¿Qué animalito crees que va a salir en tu cuento de hoy?',
+  'Si pudieras tener un superpoder esta noche, ¿cuál elegirías?',
+  '¿Cómo crees que se llama el amigo secreto de esta historia?',
+  '¿Cuál es tu parte favorita antes de irte a dormir?'
+]
+const currentWaitingPrompt = ref(waitingPrompts[0])
+
+const getLoadingMessages = () => [
+  `Beti-Lú está abriendo su cuaderno mágico para ${childName.value || 'tu peque'}...`,
+  'Buscando al animalito perfecto para esta aventura...',
+  'Tejiendo la historia paso a paso para que sea inolvidable...',
+  'Dibujando las expresiones de Beti-Lú en cada página...',
+  'Armando y doblando las hojas de tu mini-libro en PDF...',
+  'Despertando la biblioteca mágica... ¡ya casi está listo!'
+]
+
+const clearLoadingTimers = () => {
+  if (messageInterval) clearInterval(messageInterval)
+  if (progressInterval) clearInterval(progressInterval)
+  messageInterval = null
+  progressInterval = null
+}
+
+const startLoadingExperience = () => {
+  clearLoadingTimers()
+  isGenerating.value = true
+  loadingStepIndex.value = 0
+  loadingProgress.value = 5
+  currentWaitingPrompt.value =
+    waitingPrompts[Math.floor(Math.random() * waitingPrompts.length)]
+
+  messageInterval = setInterval(() => {
+    const messages = getLoadingMessages()
+    if (loadingStepIndex.value < messages.length - 1) {
+      loadingStepIndex.value++
+    }
+  }, 4500)
+
+  progressInterval = setInterval(() => {
+    if (loadingProgress.value < 60) {
+      loadingProgress.value += 4
+    } else if (loadingProgress.value < 85) {
+      loadingProgress.value += 1.5
+    } else if (loadingProgress.value < 92) {
+      loadingProgress.value += 0.4
+    }
+  }, 500)
+}
+
+const stopLoadingExperience = (wasSuccess = false) => {
+  clearLoadingTimers()
+  if (wasSuccess) {
+    loadingProgress.value = 100
+    setTimeout(() => {
+      isGenerating.value = false
+      loadingProgress.value = 0
+    }, 250)
+  } else {
+    isGenerating.value = false
+    loadingProgress.value = 0
+  }
+}
 
 const ageOptions = [
   { value: '3-5', label: '3 a 5 años (Preescolar)' },
@@ -37,8 +107,10 @@ const themeOptions = [
 const handleGenerate = async () => {
   if (!childName.value || !childAge.value || !selectedTheme.value) return
 
+  let success = false
+
   try {
-    isGenerating.value = true
+    startLoadingExperience()
     outOfCredits.value = false
     showInstructions.value = false
     digitalStory.value = null
@@ -78,10 +150,11 @@ const handleGenerate = async () => {
       type: 'success',
       text: '¡Cuento generado! Léelo aquí o descarga el imprimible.'
     }
+    success = true
   } catch (error) {
     feedbackMessage.value = { type: 'error', text: error.message }
   } finally {
-    isGenerating.value = false
+    stopLoadingExperience(success)
   }
 }
 
@@ -167,12 +240,42 @@ const fetchCredits = async () => {
 onMounted(() => {
   fetchCredits()
 })
+
+onUnmounted(() => {
+  clearLoadingTimers()
+})
 </script>
 
 <template>
   <div class="start-container">
-    <!-- 1. FORMULARIO -->
-    <div v-if="!digitalStory" class="form-card">
+    <!-- 1. PANTALLA DE CARGA -->
+    <div v-if="isGenerating" class="form-card loading-card">
+      <span class="craft-btn btn-tl" aria-hidden="true"></span>
+      <span class="craft-btn btn-tr" aria-hidden="true"></span>
+
+      <div class="betilu-float">📖✨</div>
+
+      <h3 class="loading-title">Creando tu cuento...</h3>
+      <p class="loading-message">
+        {{ getLoadingMessages()[loadingStepIndex] }}
+      </p>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          :style="{ width: `${Math.round(loadingProgress)}%` }"
+        ></div>
+      </div>
+      <span class="progress-percent">{{ Math.round(loadingProgress) }}%</span>
+
+      <div class="waiting-game">
+        <span class="waiting-badge">💬 Mientras esperamos, pregúntale:</span>
+        <p>"{{ currentWaitingPrompt }}"</p>
+      </div>
+    </div>
+
+    <!-- 2. FORMULARIO -->
+    <div v-else-if="!digitalStory" class="form-card">
       <span class="craft-btn btn-tl" aria-hidden="true"></span>
       <span class="craft-btn btn-tr" aria-hidden="true"></span>
 
@@ -182,34 +285,34 @@ onMounted(() => {
           <p class="subtitle">Cuéntale a Beti-Lú qué reto quieren trabajar hoy y armará una historia a la medida de tu peque.</p>
         </div>
 
-        <details class="why-stories-card" open>
-          <summary class="why-stories-title">
-            💡 ¿Por qué un cuento funciona mejor que un regaño?
-          </summary>
-          <div class="why-stories-grid">
-            <div class="why-item">
-              <strong>🧠 Aprenden y retienen más</strong>
-              <p>El cerebro infantil recuerda hasta el doble cuando una enseñanza llega en forma de historia y no como una regla.</p>
-            </div>
-            <div class="why-item">
-              <strong>🦸 Tu peque es el protagonista</strong>
-              <p>Al escucharse dentro de la aventura, conecta con sus emociones y ensaya cómo resolver el reto sin sentirse juzgado.</p>
-            </div>
-            <div class="why-item">
-              <strong>📖 Narrado por Beti-Lú</strong>
-              <p>Cada cuento se adapta a su edad y viene listo para leer en pantalla o imprimir como mini-libro antes de dormir.</p>
-            </div>
-          </div>
-        </details>
-
         <div v-if="!isLoadingCredits" class="credits-badge" :class="{ empty: availableCredits === 0 }">
           ★ {{ availableCredits }} créditos
         </div>
       </div>
 
+      <details class="why-stories-card" open>
+        <summary class="why-stories-title">
+          💡 ¿Por qué un cuento funciona mejor que un regaño?
+        </summary>
+        <div class="why-stories-grid">
+          <div class="why-item">
+            <strong>🧠 Aprenden y retienen más</strong>
+            <p>El cerebro infantil recuerda hasta el doble cuando una enseñanza llega en forma de historia y no como una regla.</p>
+          </div>
+          <div class="why-item">
+            <strong>🦸 Tu peque es el protagonista</strong>
+            <p>Al escucharse dentro de la aventura, conecta con sus emociones y ensaya cómo resolver el reto sin sentirse juzgado.</p>
+          </div>
+          <div class="why-item">
+            <strong>📖 Narrado por Beti-Lú</strong>
+            <p>Cada cuento se adapta a su edad y viene listo para leer en pantalla o imprimir como mini-libro antes de dormir.</p>
+          </div>
+        </div>
+      </details>
+
       <form @submit.prevent="handleGenerate" class="story-form">
         <div class="input-group">
-          <label for="name">1. Nombre (Solo aparecerá en el título)</label>
+          <label for="name">1. Nombre del protagonista</label>
           <input
             id="name"
             v-model="childName"
@@ -268,7 +371,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 2. LECTOR DIGITAL -->
+    <!-- 3. LECTOR DIGITAL -->
     <div v-else class="reader-card">
       <span class="craft-btn btn-tl" aria-hidden="true"></span>
       <span class="craft-btn btn-tr" aria-hidden="true"></span>
@@ -352,13 +455,97 @@ onMounted(() => {
 .btn-tl { top: 14px; left: 14px; --btn-color: var(--felt-gold); transform: rotate(-10deg); }
 .btn-tr { top: 14px; right: 14px; --btn-color: var(--felt-purple); transform: rotate(8deg); }
 
+/* Pantalla de carga */
+.loading-card {
+  text-align: center;
+  padding: 2.5rem 1.75rem;
+}
+
+.betilu-float {
+  font-size: 3.2rem;
+  width: 96px;
+  margin: 0.25rem auto 0.85rem;
+  animation: float 2.4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.loading-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.4rem;
+  color: var(--felt-ink);
+}
+
+.loading-message {
+  min-height: 2.8rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  opacity: 0.82;
+  margin: 0 0 1.15rem;
+  line-height: 1.45;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background-color: var(--felt-cream);
+  border: 1.5px dashed rgba(7, 0, 44, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--felt-purple), var(--felt-indigo));
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.progress-percent {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: var(--felt-indigo);
+}
+
+.waiting-game {
+  margin-top: 1.4rem;
+  padding: 1rem 1.1rem;
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed var(--felt-gold);
+  border-radius: 16px;
+}
+
+.waiting-badge {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--felt-ink);
+  margin-bottom: 0.35rem;
+}
+
+.waiting-game p {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  font-style: italic;
+  line-height: 1.45;
+}
+
 .header-with-credits {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem;
-  margin: 0.35rem 0 1.65rem;
+  margin: 0.35rem 0 1.25rem;
 }
 
 .title {
@@ -613,14 +800,20 @@ onMounted(() => {
 }
 
 .digital-illustration {
-  width: 110px;
+  width: 160px;
   height: 110px;
   margin-bottom: 0.9rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.digital-illustration :deep(svg) {
+.digital-illustration :deep(svg),
+.digital-illustration :deep(img) {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .reader-actions {
@@ -725,16 +918,5 @@ onMounted(() => {
   font-size: 0.82rem;
   line-height: 1.4;
   color: #475569;
-}
-
-/* Ajusta el selector a la clase de tu contenedor de ilustración en la Vista Digital */
-:deep(.digital-illustration img),
-:deep(.story-illustration img) {
-  width: 100%;
-  max-width: 180px;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto;
 }
 </style>
