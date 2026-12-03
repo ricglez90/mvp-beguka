@@ -178,9 +178,29 @@ onMounted(() => {
 
       <div class="header-with-credits">
         <div>
-          <h2 class="title">Nueva Historia</h2>
-          <p class="subtitle">Configura el cuento de esta noche en simples pasos.</p>
+          <h2 class="title">El Rincón de Lectura</h2>
+          <p class="subtitle">Cuéntale a Beti-Lú qué reto quieren trabajar hoy y armará una historia a la medida de tu peque.</p>
         </div>
+
+        <details class="why-stories-card" open>
+          <summary class="why-stories-title">
+            💡 ¿Por qué un cuento funciona mejor que un regaño?
+          </summary>
+          <div class="why-stories-grid">
+            <div class="why-item">
+              <strong>🧠 Aprenden y retienen más</strong>
+              <p>El cerebro infantil recuerda hasta el doble cuando una enseñanza llega en forma de historia y no como una regla.</p>
+            </div>
+            <div class="why-item">
+              <strong>🦸 Tu peque es el protagonista</strong>
+              <p>Al escucharse dentro de la aventura, conecta con sus emociones y ensaya cómo resolver el reto sin sentirse juzgado.</p>
+            </div>
+            <div class="why-item">
+              <strong>📖 Narrado por Beti-Lú</strong>
+              <p>Cada cuento se adapta a su edad y viene listo para leer en pantalla o imprimir como mini-libro antes de dormir.</p>
+            </div>
+          </div>
+        </details>
 
         <div v-if="!isLoadingCredits" class="credits-badge" :class="{ empty: availableCredits === 0 }">
           ★ {{ availableCredits }} créditos
@@ -227,7 +247,7 @@ onMounted(() => {
         <div class="checkbox-group">
           <input type="checkbox" id="fantasy-check" v-model="useFantasy" :disabled="isGenerating" />
           <label for="fantasy-check">
-            <strong>Permitir Fantasía:</strong> Que el protagonista sea un animalito o criatura mágica en lugar de un niño genérico.
+            <span>¿Agregar un animalito "villano travieso"? (Hace el reto más divertido y simbólico)</span>
           </label>
         </div>
 
@@ -668,5 +688,53 @@ onMounted(() => {
   font-weight: 800;
   margin: 0;
   border: 1.5px dashed var(--felt-gold);
+}
+
+.why-stories-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.why-stories-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1e293b;
+  cursor: pointer;
+  list-style: none;
+}
+
+.why-stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.why-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #0f172a;
+  margin-bottom: 0.25rem;
+}
+
+.why-item p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #475569;
+}
+
+/* Ajusta el selector a la clase de tu contenedor de ilustración en la Vista Digital */
+:deep(.digital-illustration img),
+:deep(.story-illustration img) {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
 }
 </style>

@@ -30,10 +30,10 @@
           <!-- TARJETA 2: Portal de Historias -->
           <ServiceCard
             @click="navegarA('StorytellerStart')"
-            title="Portal de Historias"
-            description="Un universo interactivo donde las narrativas se adaptan para ayudar a tus hijos a enfrentar sus propios retos."
+            title="El Rincón de Lectura (por Beti-Lú)"
+            description="Crea cuentos personalizados en segundos. Al escucharse como protagonistas, los niños comprenden y retienen mejor los hábitos, miedos y emociones del día a día."
             badge="Disponible"
-            btnText="Entrar al Portal"
+            btnText="Crear un cuento gratis"
             headerColor="#f8bb4a"
             :isAvailable="true"
             class="interactive-card"
