@@ -258,6 +258,16 @@
                   No tanto
                 </button>
               </div>
+              <div class="guide-download-row">
+                <button
+                  type="button"
+                  class="download-guide-btn"
+                  :disabled="isExporting"
+                  @click="handleDownloadGuide(msg)"
+                >
+                  {{ isExporting ? 'Generando imagen...' : '📥 Descargar guía (4:5)' }}
+                </button>
+              </div>
               <span class="credit-used-tag">
                 {{ msg.data.credits_charged > 0 ? '-1 crédito' : 'Gratis' }}
               </span>
@@ -338,6 +348,31 @@ const ageOptions = [
   { value: '8_10', label: '8–10 años' },
 ]
 
+import { useGuideCardExport } from '@/composables/useGuideCardExport'
+
+const { isExporting, exportGuideCard } = useGuideCardExport()
+
+const handleDownloadGuide = (msg) => {
+  const payload = msg?.data?.payload || {}
+  const route = msg?.data?.route || {}
+
+  const rawGuide = payload.guia_adulto
+  const guiaTexto = Array.isArray(rawGuide)
+    ? rawGuide.map((paso, i) => `${i + 1}. ${paso}`).join(' ')
+    : rawGuide
+
+  exportGuideCard({
+    age_bucket: msg.ageBucket || msg?.data?.age_bucket || selectedAge.value,
+    observable_id: route.observable?.id || 'guia',
+    observable_label:
+      route.observable?.label ||
+      route.observable?.chip_label ||
+      msg.topicLabel ||
+      'Guía práctica para acompañar',
+    guia_adulto: guiaTexto,
+    nota_cautela: payload.nota_cautela || ''
+  })
+}
 const selectedAge = ref('3_5')
 const chips = ref([])
 const loadingChips = ref(true)
@@ -1352,5 +1387,39 @@ h1, h2, h3 {
     opacity: 0.18;
     transform: scale(0.75);
   }
+}
+
+
+.guide-download-row {
+  margin-top: 0.9rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.download-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 14px;
+  background-color: var(--felt-gold);
+  background-image: var(--felt-fiber);
+  color: var(--felt-ink);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 2px dashed rgba(7, 0, 44, 0.32);
+  box-shadow: 0 0 0 3px var(--felt-gold), var(--felt-depth), 0 4px 8px rgba(7, 0, 44, 0.14);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.download-guide-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.download-guide-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
