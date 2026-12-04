@@ -333,7 +333,7 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 
@@ -347,6 +347,10 @@ const ageOptions = [
   { value: '6_7', label: '6–7 años' },
   { value: '8_10', label: '8–10 años' },
 ]
+
+const visibleChips = computed(() =>
+  chips.value.filter((c) => !c.age_bucket || c.age_bucket === selectedAge.value)
+)
 
 import { useGuideCardExport } from '@/composables/useGuideCardExport'
 
@@ -365,7 +369,7 @@ const handleDownloadGuide = (msg) => {
     age_bucket: msg.ageBucket || msg?.data?.age_bucket || selectedAge.value,
     observable_id: route.observable?.id || 'guia',
     observable_label:
-      route.observable?.label ||
+      route.observable?.canonical_text ||
       route.observable?.chip_label ||
       msg.topicLabel ||
       'Guía práctica para acompañar',
@@ -405,16 +409,40 @@ async function loadInitialData() {
     return
   }
 
-  const { data: profile } = await supabaseStoryteller
-    .from('profiles')
-    .select('credits_available')
-    .eq('id', userData.user.id)
-    .single()
+  // Despertar Render en segundo plano sin bloquear la pantalla
+  fetch(`${API_URL}/health`).catch(() => {})
 
-  if (profile) {
-    creditsAvailable.value = profile.credits_available ?? 0
+  // Consultar saldo y chips aprobados en paralelo directo desde Supabase
+  const [profileRes, chipsRes] = await Promise.all([
+    supabaseStoryteller
+      .from('profiles')
+      .select('credits_available')
+      .eq('id', userData.user.id)
+      .single(),
+    supabaseStoryteller
+      .from('betilu_ontology_entries')
+      .select('observable_id, observable_label, chip_label, age_bucket, theme, chip_order')
+      .eq('status', 'approved')
+      .eq('is_quick_chip', true)
+      .order('chip_order', { ascending: true }),
+  ])
+
+  if (profileRes.data) {
+    creditsAvailable.value = profileRes.data.credits_available ?? 0
   }
 
+  if (!chipsRes.error && chipsRes.data?.length > 0) {
+    chips.value = chipsRes.data.map((row) => ({
+      id: row.observable_id,
+      category: row.theme,
+      label: row.chip_label || row.observable_label,
+      age_bucket: row.age_bucket,
+    }))
+    loadingChips.value = false
+    return
+  }
+
+  // Fallback al JSON en Render mientras no haya chips aprobados en Supabase
   try {
     const res = await fetch(`${API_URL}/api/chips`)
     if (res.ok) {
