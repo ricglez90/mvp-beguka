@@ -9,7 +9,7 @@
       </router-link>
       <div class="portal-title-group">
         <span class="portal-dot" aria-hidden="true"></span>
-        <h1>Portal de Historias</h1>
+        <h1>Bienvenidos a la Aventura</h1>
       </div>
       <div class="header-spacer" aria-hidden="true"></div>
     </header>
