@@ -99,6 +99,15 @@
           <span>★</span>
           <span>{{ creditsAvailable ?? '—' }} créditos</span>
         </div>
+        <button
+          type="button"
+          class="help-btn"
+          title="Guía rápida de uso"
+          aria-label="Abrir guía rápida de uso"
+          @click="showHelp = true"
+        >
+          ?
+        </button>
       </div>
     </header>
 
@@ -329,6 +338,7 @@
         <span>{{ draftText.length }}/600</span>
       </div>
     </footer>
+    <TranslatorHelpModal v-model="showHelp" />
   </div>
 </template>
 
@@ -338,6 +348,10 @@ import { useRouter } from 'vue-router'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 
 import betiluAvatar from '@/assets/Beti-Lu perfil.png'
+
+import TranslatorHelpModal from '@/views/emoTranslations/TranslatorHelpModal.vue'
+
+const showHelp = ref(false)
 
 const API_URL = (import.meta.env.VITE_BETILU_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 const router = useRouter()
@@ -1449,5 +1463,28 @@ h1, h2, h3 {
 .download-guide-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--sky);
+  background-image: var(--felt-fiber-light);
+  color: var(--white);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  border: 2px dashed rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 3px var(--sky), var(--felt-depth), 0 4px 8px rgba(7, 0, 44, 0.16);
+  transition: transform 0.14s ease;
+}
+
+.help-btn:hover {
+  transform: rotate(6deg) translateY(-1px);
 }
 </style>

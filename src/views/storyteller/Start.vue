@@ -11,6 +11,7 @@ const outOfCredits = ref(false)
 const feedbackMessage = ref({ type: '', text: '' })
 
 const showInstructions = ref(false)
+const showHelp = ref(false)
 
 const digitalStory = ref(null)
 const pdfBase64Data = ref(null)
@@ -285,8 +286,13 @@ onUnmounted(() => {
           <p class="subtitle">Cuéntale a Beti-Lú qué reto quieren trabajar hoy y armará una historia a la medida de tu peque.</p>
         </div>
 
-        <div v-if="!isLoadingCredits" class="credits-badge" :class="{ empty: availableCredits === 0 }">
-          ★ {{ availableCredits }} créditos
+        <div class="header-actions">
+          <div v-if="!isLoadingCredits" class="credits-badge" :class="{ empty: availableCredits === 0 }">
+            ★ {{ availableCredits }} créditos
+          </div>
+          <button type="button" @click="showHelp = true" class="help-btn" aria-label="Abrir ayuda">
+            ? Ayuda
+          </button>
         </div>
       </div>
 
@@ -378,7 +384,12 @@ onUnmounted(() => {
 
       <div class="reader-header">
         <h2>{{ digitalStory.titulo }}</h2>
-        <button @click="resetForm" class="back-btn">← Crear otro cuento</button>
+        <div class="reader-header-actions">
+          <button @click="resetForm" class="back-btn">← Crear otro cuento</button>
+          <button type="button" @click="showHelp = true" class="help-btn" aria-label="Abrir ayuda">
+            ? Ayuda
+          </button>
+        </div>
       </div>
 
       <div class="story-feed">
@@ -414,6 +425,54 @@ onUnmounted(() => {
             <p class="pro-tip">💡 Tip: La página 1 (la portada) siempre debe quedar al frente.</p>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 4. MODAL DE AYUDA -->
+    <div
+      v-if="showHelp"
+      class="help-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="help-modal-title"
+      @click.self="showHelp = false"
+    >
+      <div class="help-modal">
+        <button type="button" class="help-close" @click="showHelp = false" aria-label="Cerrar ayuda">
+          ✕
+        </button>
+
+        <h3 id="help-modal-title" class="help-title">📖 Guía rápida de El Rincón de Lectura</h3>
+        <p class="help-intro">
+          Todo lo que necesitas saber para crear cuentos con Beti-Lú y usar tus créditos.
+        </p>
+
+        <div class="help-section">
+          <h4>✨ ¿Cómo crear y leer un cuento?</h4>
+          <ol>
+            <li><strong>Personalízalo:</strong> Escribe el nombre de tu peque (será el protagonista), elige su edad y el tema o valor que quieren trabajar.</li>
+            <li><strong>Villano travieso (opcional):</strong> Activa esta casilla si quieres que un animalito divertido represente el reto de la historia.</li>
+            <li><strong>Genera y espera unos segundos:</strong> Beti-Lú escribirá e ilustrará 8 páginas hechas a la medida (puede tardar entre 15 y 30 segundos).</li>
+            <li><strong>Lee o imprime:</strong> Disfrútalo directo en tu celular o descarga el PDF para armar un mini-libro de papel en casa.</li>
+          </ol>
+        </div>
+
+        <div class="help-section credits-info">
+          <h4>★ ¿Cómo funcionan los créditos?</h4>
+          <ul>
+            <li><strong>1 crédito = 1 cuento completo</strong> (incluye la vista digital y el mini-libro en PDF).</li>
+            <li>Siempre puedes ver tu saldo en la insignia amarilla <strong>★</strong> en la parte superior.</li>
+            <li><strong>¿Se te acabaron?</strong> Al llegar a 0 verás el botón <em>"Solicitar más créditos"</em>. Al presionarlo, nos llega un aviso automático para recargar tu cuenta sin costo durante esta etapa piloto.</li>
+          </ul>
+        </div>
+
+        <div class="help-tip">
+          💬 <strong>Tip de lectura:</strong> Lee el cuento en voz alta interpretando a Beti-Lú y, al terminar, pregúntale a tu peque qué le gustó más de su aventura.
+        </div>
+
+        <button type="button" class="help-cta" @click="showHelp = false">
+          ¡Entendido, a crear!
+        </button>
       </div>
     </div>
   </div>
@@ -546,6 +605,32 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 0.75rem;
   margin: 0.35rem 0 1.25rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.help-btn {
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  color: var(--felt-indigo);
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.82rem;
+  border: 2px dashed var(--felt-indigo);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.help-btn:hover {
+  transform: translateY(-1px);
+  background-color: var(--felt-white);
 }
 
 .title {
@@ -760,6 +845,14 @@ onUnmounted(() => {
   font-size: 1.55rem;
 }
 
+.reader-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 .back-btn {
   background-color: var(--felt-cream);
   color: var(--felt-indigo);
@@ -918,5 +1011,142 @@ onUnmounted(() => {
   font-size: 0.82rem;
   line-height: 1.4;
   color: #475569;
+}
+
+/* Modal de ayuda */
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(7, 0, 44, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.help-modal {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background-color: var(--felt-white);
+  background-image: var(--felt-fiber);
+  border-radius: 26px 22px 28px 24px / 22px 26px 24px 26px;
+  border: 2.5px dashed var(--felt-indigo);
+  box-shadow:
+    0 0 0 6px var(--felt-white),
+    var(--felt-depth),
+    0 18px 36px rgba(7, 0, 44, 0.28);
+  padding: 1.75rem 1.5rem;
+  text-align: left;
+}
+
+.help-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--felt-cream);
+  color: var(--felt-ink);
+  border: 2px dashed rgba(7, 0, 44, 0.28);
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.help-close:hover {
+  background-color: var(--felt-gold);
+}
+
+.help-title {
+  margin: 0 2rem 0.35rem 0;
+  font-size: 1.32rem;
+  color: var(--felt-ink);
+}
+
+.help-intro {
+  margin: 0 0 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  opacity: 0.78;
+  line-height: 1.45;
+}
+
+.help-section {
+  background-color: var(--felt-cream);
+  background-image: var(--felt-fiber);
+  border: 2px dashed rgba(7, 0, 44, 0.18);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.help-section.credits-info {
+  background-color: rgba(253, 227, 167, 0.38);
+  border-color: var(--felt-gold);
+}
+
+.help-section h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.98rem;
+  color: var(--felt-ink);
+}
+
+.help-section ol,
+.help-section ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  line-height: 1.55;
+}
+
+.help-section li {
+  margin-bottom: 0.4rem;
+}
+
+.help-section li:last-child {
+  margin-bottom: 0;
+}
+
+.help-tip {
+  background-color: #e6f4df;
+  border: 2px dashed var(--felt-green);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  line-height: 1.45;
+  margin-bottom: 1.2rem;
+}
+
+.help-cta {
+  width: 100%;
+  padding: 0.85rem 1.2rem;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--felt-white);
+  background-color: var(--felt-indigo);
+  background-image: var(--felt-fiber-light);
+  border-radius: 16px;
+  border: 2px dashed rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 4px var(--felt-indigo), var(--felt-depth);
+  cursor: pointer;
+}
+
+.help-cta:hover {
+  transform: translateY(-1px);
 }
 </style>
