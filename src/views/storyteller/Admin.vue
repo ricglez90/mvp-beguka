@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { supabaseStoryteller } from '@/services/supabaseStoryteller'
 import OntologyManager from '@/components/admin/OntologyManager.vue'
 import AdminHelpModal from '@/components/admin/AdminHelpModal.vue'
+import GapsManager from '@/components/admin/GapsManager.vue'
 
 const showHelp = ref(false)
 const activeTab = ref('ontology') // 'ontology' | 'credits'
@@ -51,14 +52,13 @@ onMounted(() => {
   fetchUsers()
 })
 </script>
-
 <template>
   <div class="admin-container">
     <div class="admin-card">
       <span class="craft-btn btn-tl" aria-hidden="true"></span>
       <span class="craft-btn btn-tr" aria-hidden="true"></span>
 
-     <div class="admin-header-row">
+      <div class="admin-header-row">
         <div>
           <h2 class="title">Panel de Control</h2>
           <p class="subtitle">Revisión clínica del Diccionario de Beti-Lú y gestión de créditos</p>
@@ -73,9 +73,11 @@ onMounted(() => {
           ?
         </button>
       </div>
+
       <!-- Pestañas -->
       <div class="tabs-bar" role="tablist">
         <button
+          type="button"
           role="tab"
           :aria-selected="activeTab === 'ontology'"
           :class="['tab-btn', { active: activeTab === 'ontology' }]"
@@ -84,6 +86,7 @@ onMounted(() => {
           📚 Diccionario Clínico
         </button>
         <button
+          type="button"
           role="tab"
           :aria-selected="activeTab === 'credits'"
           :class="['tab-btn', { active: activeTab === 'credits' }]"
@@ -91,13 +94,28 @@ onMounted(() => {
         >
           ⭐ Usuarios y Créditos
         </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'gaps'"
+          :class="['tab-btn', { active: activeTab === 'gaps' }]"
+          @click="activeTab = 'gaps'"
+        >
+          🧩 Brechas (IA)
+        </button>
       </div>
 
       <!-- Pestaña 1: Diccionario Clínico -->
       <OntologyManager v-if="activeTab === 'ontology'" />
 
-      <!-- Pestaña 2: Créditos existentes -->
-      <div v-else>
+      <!-- Pestaña 2: Brechas detectadas por la IA -->
+      <GapsManager
+        v-else-if="activeTab === 'gaps'"
+        @promoted="activeTab = 'ontology'"
+      />
+
+      <!-- Pestaña 3: Usuarios y Créditos -->
+      <div v-else-if="activeTab === 'credits'">
         <div v-if="loading" class="loading">Cargando datos...</div>
         <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
 
