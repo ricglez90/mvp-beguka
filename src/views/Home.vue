@@ -60,7 +60,7 @@
           <span class="craft-btn btn-tr" aria-hidden="true"></span>
           <h2 class="section-title">¿Qué es Beguka?</h2>
           <div class="section-content text-center">
-            <p>No somos psicólogos ni terapeutas de traje. Somos un grupo transdisciplinario por el bienestar emocional de tus peques.</p>
+            <p>Somos un grupo transdisciplinario por el bienestar emocional de tus peques.</p>
             <p>
               Creemos que la lógica de los adultos rara vez funciona con los niños. Por eso, hemos creado un personaje que habla en su idioma para ayudarlos a descubrir que sus diferencias son, en realidad, sus mayores superpoderes.
             </p>
