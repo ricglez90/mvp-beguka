@@ -18,6 +18,17 @@ const SUGGESTION_LABELS = {
   out_of_scope: 'Fuera de alcance',
 }
 
+const THEME_OPTIONS = [
+  { value: 'regulacion_emocional', label: 'Regulación emocional' },
+  { value: 'rutinas_limites', label: 'Rutinas y límites' },
+  { value: 'miedos_ansiedad', label: 'Miedos y ansiedad' },
+  { value: 'vinculos_familia', label: 'Vínculos y familia' },
+  { value: 'autonomia_autoestima', label: 'Autonomía y autoestima' },
+]
+
+const VALID_THEMES = new Set(THEME_OPTIONS.map((t) => t.value))
+const selectedTheme = ref('regulacion_emocional') 
+
 const filterStatus = ref('pending') // 'pending' | 'done' | 'dismissed'
 const gaps = ref([])
 const currentIndex = ref(0)
@@ -94,6 +105,10 @@ async function loadGaps() {
 async function syncGapContext() {
   targetEntry.value = null
   editableKeywords.value = ''
+  const rawTheme = gap.proposed_draft?.theme
+  selectedTheme.value = VALID_THEMES.has(rawTheme)
+    ? rawTheme
+    : 'regulacion_emocional'
 
   const gap = currentGap.value
   if (!gap) return
@@ -235,7 +250,9 @@ async function handlePromoteDraft() {
     const insertPayload = {
       observable_id: obsId,
       age_bucket: gap.age_bucket,
-      theme: draft.theme || 'regulacion_emocional',
+      theme: VALID_THEMES.has(selectedTheme.value)
+        ? selectedTheme.value
+        : 'regulacion_emocional',
       observable_label: draft.observable_label || gap.redacted_text,
       chip_label: draft.chip_label || '',
       is_quick_chip: false,
@@ -469,7 +486,20 @@ onMounted(loadGaps)
 
           <div class="draft-meta">
             <code>{{ currentGap.proposed_draft.observable_id }}</code>
-            <span>{{ currentGap.proposed_draft.theme }}</span>
+            <select
+              v-model="selectedTheme"
+              class="theme-select"
+              :disabled="currentGap.status !== 'pending' || working"
+              aria-label="Tema del borrador"
+            >
+              <option
+                v-for="opt in THEME_OPTIONS"
+                :key="opt.value"
+                :value="opt.value"
+              >
+                {{ opt.label }}
+              </option>
+            </select>
           </div>
 
           <p class="draft-title">{{ currentGap.proposed_draft.observable_label }}</p>
@@ -892,5 +922,16 @@ onMounted(loadGaps)
   font-size: 0.82rem;
   font-weight: 800;
   opacity: 0.75;
+}
+
+.theme-select {
+  padding: 0.25rem 0.55rem;
+  border-radius: 10px;
+  border: 2px dashed rgba(60, 64, 173, 0.35);
+  background-color: #ffffff;
+  color: #07002c;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 </style>
